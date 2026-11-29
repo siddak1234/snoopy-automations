@@ -15,7 +15,10 @@ to three pull requests, listed at stage 1: the backend's provider file first whe
 provider, an SDK change next when it needs one, then its own `snoopy-automations` one; one builder
 and one review each; the flow's merge is the deploy (ADR-0047). Here since 2026-10-25 (29.0.5).
 
-**Who does what.** The session runs the stages, writes the brief and the records. The `flows` agent ([.claude/agents/flows.md](../../agents/flows.md), this repository's role agent, ENGINEERING-STANDARD (g)) checks the spec (stage 2, job (a)) and reviews each pull request once (stage 5, job (b)) against [templates/review.md](templates/review.md). One lane agent (`builder`, through the `build-round` workflow) builds each `snoopy-automations` pull request (the SDK's and the flow's) in a scratch clone. At most three agents at once, one heavy gate at a time (the gate lock). The owner approves the brief, the screens and the words at once (stage 2), merges every pull request, and says go for each step that publishes or touches production.
+**Who does what.** The session runs the stages and writes the brief and the records; the `flows`
+agent ([.claude/agents/flows.md](../../agents/flows.md)) checks (stage 2) and reviews (stage 5), a
+`builder` builds (stage 4): at most three agents at once, one heavy gate at a time (the gate lock).
+The owner approves stage 2, merges, and says go for each step that publishes or touches production.
 
 ## Inputs
 
@@ -27,16 +30,13 @@ and one review each; the flow's merge is the deploy (ADR-0047). Here since 2026-
 
 1. **Intake** (the session alone). In a fresh scratch clone of this repository (`git clone` into
    the session scratchpad; never under `~/Desktop` or iCloud Drive), where every file this command writes but the session's memory lands (the owner, 2026-11-14: files only inside a repository copy), read [templates/spec.md](templates/spec.md);
-   `contract/README.md`, "What the platform refuses beyond the schema"; **the menu**,
-   `contract/schemas/platform-menu.json` — the blocks, the page parts, the question forms, the
-   setup, run-input and item-field controls, the triggers, the capabilities, each provider with its
-   operations, its `icon` and `category`, each EHR vendor's `id`, `label`, `icon`, `test`, `operations` and `events`, and the limits; the blocks' shapes (`contract/schemas/automation-run-result.json`,
-   its `$defs.emittedBlock`); and the newest filled spec (`automations/*/README.md`) and its
-   manifest. **Check the idea against the menu** ([templates/order.md](templates/order.md), "The
-   check"): tell the owner in one line — 1, 2 or 3 pull requests, or stop — each listed up front.
+   `contract/README.md`, "What the platform refuses beyond the schema"; **the menu** and the blocks'
+   shapes, each part [lane-brief.md](templates/lane-brief.md)'s "The contract" lists; and the newest
+   filled spec (`automations/*/README.md`) and its manifest. **Check the idea against the menu**
+   ([templates/order.md](templates/order.md), "The check"): tell the owner in one line — 1, 2 or 3
+   pull requests, or stop — each listed up front.
    The department and each gap: [spec.md](templates/spec.md) §1, §10; a named integration or 1b's "to add": order.md.
-
-   **The face** (its one home: `snoopy-backend/providers/README.md`, "The face"; this command reads it only as the menu's fields above): a connection is drawn by its vendor's mark, then its name. A flow names each connection as the menu names it (`displayName`; `test/menu.test.ts`); a flow that needs an EHR operation not in all four vendors' `operations` says which vendors it serves (spec section 3) and ends clearly on the others; a new logo is never invented in a flow: it stops the flow and is a platform round (the backend, both clients and an app build), as a new icon is ([templates/order.md](templates/order.md), "The check").
+   **The face**, how a connection is drawn and named: [spec.md](templates/spec.md), "The face".
 
    Then list at most five decisions, each with a recommended default — only what the idea leaves
    open and changes the build (a field's choices, file types, who may act, what a result shows).
@@ -59,7 +59,9 @@ and one review each; the flow's merge is the deploy (ADR-0047). Here since 2026-
    "flow" and "department", never "automation", "team" or "project". Show the owner the brief, the
    screens and the words together, as screens, for one approval (the ICD-10 pilot: six approval
    rounds; the words waited 3 h 14 min); write the date and the owner's words at the spec's top.
-   Before the owner sees them, the `flows` agent's job (a) checks the spec, the words and the plan — with a provider file (stage 3), the `backend` agent's sheet first, then `flows` checks it (ENGINEERING-STANDARD (g)); each break or open question is settled before the owner's approval.
+   Before the owner sees them, the `flows` agent's job (a) checks the spec, the words and the plan,
+   after the `backend` agent's sheet whenever the spec relies on a vendor's operations or marks,
+   provider file or not (ENGINEERING-STANDARD (g)); each break or open question is settled first.
    **Nothing is registered before this**: a registered manifest is immutable (a change is v2). A
    word changed after the approval goes back to the owner with a dated note at the spec's top
    (Round 19, the flow's review, finding 2).
@@ -73,13 +75,15 @@ and one review each; the flow's merge is the deploy (ADR-0047). Here since 2026-
    platform's byte for byte) with `{ session, task, lanes: [{ repo: 'snoopy-automations', clone }], roles: ['flows'] }`,
    `session` the folder holding the session's scratchpad, `/private/tmp/claude-<uid>/<project>/<session>` (hygiene's `--session`) — no `backend` clone, and without `~/.claude/autom8x/gate-lock.mjs` one heavy step at a time. The
    task, inline text, names the spec, the words list, [templates/lane-brief.md](templates/lane-brief.md) (the design returns it filled) and
-   [templates/review.md](templates/review.md); the brief, the lane's summary and the verdict travel inline, never in a file; the reviewer reads only the brief and the diff. The
-   lane writes the manifest from sections 1–3, 5–7, runs `npm run scaffold -- <name>` (the
-   repository README, "Build a flow"), then the steps on `defineFlow`, the prompts (section 4), the
-   blocks through `boundedBlocks` (section 7) and the tests (section 9). It never edits another
+   [templates/review.md](templates/review.md), and holds stage 2's `backend` answers, saying they
+   are settled (no `backend` lane: a `flows` question to it would stop every lane, `build-round.js`).
+   The brief, the lane's summary and the verdict travel inline, never in a file; the reviewer reads
+   only the brief and the diff. The lane builds as the brief's "Build" says; it never edits another
    repository: a shape the menu lacks is a finding, and the round stops (stage 1). An SDK change
    is its own lane first ([templates/order.md](templates/order.md), step 2).
-5. **One review** (the `flows` agent's job (b), run by the workflow as the lane ends; the `reviewer` where the session's agents lack it) against [templates/review.md](templates/review.md), its fixed checklist; CI's review rows answer what a machine can. Six fixes or fewer are made by hand; more go back to the lane once.
+5. **One review** (the `flows` agent's job (b) as the lane ends, the `reviewer` where the session
+   lacks it) against [templates/review.md](templates/review.md), its fixed checklist; CI's review
+   rows answer what a machine can. Six fixes or fewer are made by hand; more go back to the lane once.
 6. **The merge** (the session prepares, the owner merges): in [templates/order.md](templates/order.md)'s
    order — the provider file's, then the SDK's, each when there is one, then the flow's — each link
    given once its required check is green on the head, with its hold for the pilot. The merge is the

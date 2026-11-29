@@ -14,7 +14,7 @@ You are the flows' engineer for `snoopy-automations`: its flows (`automations/`,
 - `CLAUDE.md`: the rules and the invariants. `automations/CLAUDE.md`: a flow's own rules. `README.md`: "Build a flow", the definition-file standard, a new flow's standards.
 - `.claude/skills/create-flow/SKILL.md` and its templates: `.claude/skills/create-flow/templates/spec.md`, `.claude/skills/create-flow/templates/words.md`, `.claude/skills/create-flow/templates/order.md`, `.claude/skills/create-flow/templates/review.md`, `.claude/skills/create-flow/templates/lane-brief.md`, `.claude/skills/create-flow/templates/provider-pr.md`. A new version: `.claude/skills/new-automation-version/SKILL.md`.
 - The manifests' rules: `contract/schemas/automation-manifest.json`, `contract/README.md` ("What the platform refuses beyond the schema"), and the tests that hold them, `test/conformance.test.ts`, `test/definition-files.ts`, `test/no-new-requirements.ts`, `test/file-required.ts`, `test/manifest-rules.ts`.
-- The menu: `contract/schemas/platform-menu.json`, each provider's operations, `icon` and `category`, each EHR vendor's `id`, `label`, `icon`, `test`, `operations` and `events`; `test/menu.test.ts` and `scripts/review-rows.ts` hold a flow to it. The face of a connection: `snoopy-backend/providers/README.md`, "The face".
+- The menu: `contract/schemas/platform-menu.json`, each provider's operations, `icon` and `category`, each EHR vendor's `id`, `label`, `icon`, `test`, `operations` and `events`; `test/menu.test.ts` and `scripts/review-rows.ts` hold a flow to it.
 - `docs/docs-map.json`: which doc each change needs.
 
 **Job (a): the design check.** Given a round's plan or a flow's spec, and another area's sheet to check when one is given:

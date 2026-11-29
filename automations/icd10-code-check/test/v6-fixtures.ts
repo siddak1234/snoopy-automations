@@ -151,6 +151,22 @@ export async function continueVisit(
   return { result: next.results.at(-1)!.result, platform: next, request: invoke };
 }
 
+/**
+ * `ran`'s very request run again on a new platform that keeps its memory, its EHR answering as
+ * `answers` say: a continuation attempted a second time, as the platform re-sends one.
+ */
+export async function runAgain(
+  ran: Ran,
+  answers: EhrAnswers = ehr(),
+  note: JsonObject = visitNote(),
+): Promise<Ran> {
+  const next = ehrPlatform(note, picks, answers);
+  next.memory = ran.platform.memory;
+  const result = await flow().execute(ran.request, next);
+  await next.reportResult(ran.request.runId, result);
+  return { result: next.results.at(-1)!.result, platform: next, request: ran.request };
+}
+
 /** The EHR's calls a platform was asked, as `operation`. */
 export const ehrCalls = (platform: RecordingPlatform): ProviderRequest[] =>
   platform.providerCalls.filter((call) => call.providerId === 'ehr-fhir');

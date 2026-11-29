@@ -66,6 +66,22 @@ const REASONS: Partial<Record<SettleKind, string>> = {
   unconfirmed: NOT_WRITTEN.unconfirmed,
 };
 
+/**
+ * What `write-chart` found beyond the patient's and the visit's ids, for a version's note (v7's;
+ * v6's reads neither).
+ */
+export interface NoteFound {
+  /** The one Encounter matched, as the EHR answered it. */
+  readonly visit: JsonObject;
+  /**
+   * When the review was approved: the continuation's `decidedAt`. The platform sends it with every
+   * approval, and the same on every attempt: its decision sets `decided_at`, and the continuation
+   * it stores, re-sent as it is, carries it (`decideApproval` and `decideAndContinue` in
+   * `snoopy-backend/apps/runs/src/postgres-approvals.ts`). The contract makes it optional.
+   */
+  readonly decidedAt: string | undefined;
+}
+
 /** What a version's `write-chart` sends and says beyond v6's. */
 export interface ChartWriter {
   /** The DocumentReference `notes.create` sends. */
@@ -73,6 +89,7 @@ export interface ChartWriter {
     patientId: string,
     encounterId: string,
     codes: readonly DiagnosisCode[],
+    found: NoteFound,
   ) => JsonObject;
   /**
    * A refusal of `notes.create` that is the vendor's answer, not a failure (v7: its vendor takes no
@@ -157,9 +174,10 @@ async function written(context: StepContext, writer: ChartWriter): Promise<StepR
     return not(state, NOT_WRITTEN.visitNotMatched);
   }
 
+  const found: NoteFound = { visit, decidedAt: request.continuation?.decidedAt };
   const created = await ask(
     'notes.create',
-    writer.note(patientId, visit.id as string, codes),
+    writer.note(patientId, visit.id as string, codes, found),
     'note',
   );
   if ('end' in created) return created.end;

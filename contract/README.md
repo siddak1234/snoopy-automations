@@ -1,10 +1,11 @@
 # The wire contract, vendored
 
 `schemas/` is a byte-for-byte copy of the platform repository's `schemas/` directory
-(`snoopy-backend`, private) at snoopy-backend 49e0217, the head of its branch `round-22/four-ehrs`
-(#309, Round 22's four EHR vendors, its ADR-0055), in review and not merged: re-pinned to its
-squash merge once it merges, the tree the same (2026-11-29, "Refreshed 2026-11-29, the four EHR
-vendors" below). Before it, snoopy-backend 3b14d58 (#306), the platform's `main` after its #306
+(`snoopy-backend`, private) at snoopy-backend f387149 (#309), the platform's `main` after its #309
+squash-merged Round 22's four EHR vendors (its ADR-0055), merged 2026-11-29 07:13:00Z and deployed
+(its cd.yml run 46236966940, a success); first copied at its branch head `49e0217`, whose tree
+f387149's is (`66da230`); all eleven files `cmp`-equal to both (2026-11-29, "Refreshed 2026-11-29,
+the four EHR vendors" below). Before it, snoopy-backend 3b14d58 (#306), the platform's `main` after its #306
 squash-merged Round 22's ways to start (ADR-0053, on its `main` ed61fe2, #305, ADR-0054), merged
 2026-11-25 11:36:43Z and deployed (its cd.yml run 45606053366, a success); first copied at its
 branch head `6cc381f`, whose tree 3b14d58's is; all eleven files `cmp`-equal to both (2026-11-25,
@@ -580,8 +581,10 @@ since its deploy (`/health/live` names the commit, and its three contract hashes
 deployed contract passes; v6 merges after it, as it had to.
 
 Refreshed 2026-11-29, the four EHR vendors, from the head of the platform's branch
-`round-22/four-ehrs`, `49e0217` (#309, its ADR-0055), not yet merged. One file moved; all eleven
-are `cmp`-equal to `49e0217` (each copied with `git show 49e0217:schemas/<file>`):
+`round-22/four-ehrs`, `49e0217` (#309, its ADR-0055), squash-merged the same day as `f387149`,
+whose tree is `49e0217`'s, and deployed (its cd.yml run 46236966940). One file moved; all eleven
+are `cmp`-equal to `49e0217` (each copied with `git show 49e0217:schemas/<file>`) and to `f387149`
+(each checked with `cmp` against a clone at that commit, after the merge):
 
 - `platform-menu.json`: each provider's `icon` and `category`; `ehr-fhir`'s vendors, eight, each
   with its `id`, `label`, `icon`, `test` (the test systems), `operations` and `events`;
@@ -596,9 +599,9 @@ to the menu's name and marks. A vendor does only what it lists: a call it does n
 403 `vendor_operation_unsupported` before anything is sent (`snoopy-backend/docs/openapi/connections.yaml`),
 and `notes.create` is Epic's and Oracle Health's alone (ICD-10 Code Check's README, "v7"). The
 platform names the author of a note from the signed-in user and refuses a body naming `author`.
-Until #309 is merged and deployed, production serves `3b14d58`'s menu. ICD-10 Code Check v7's
-manifest asks nothing that menu lacks, but its note's author and the refusal its write reads are
-#309's, so v7 merges after #309 is deployed (the session's order).
+`f387149` was deployed by its cd.yml run 46236966940 (a success, ended 2026-11-29 07:21:53Z, read
+from GitHub). ICD-10 Code Check v7's note's author and the refusal its write reads are
+#309's, so v7 merges after #309 is deployed (the session's order), as it was on 2026-11-29.
 
 `test/architecture.test.ts` validates every file in `manifests/` against
 `automation-manifest.json` verbatim; `test/conformance.test.ts` validates the template

@@ -37,7 +37,8 @@ An OAuth2 vendor only; a pasted-key vendor has none (its keys are each workspace
 `smart-backend` vendor's key: `snoopy-backend/providers/README.md`, "SMART Backend Services".
 
 1. In the vendor's developer console, create the app and register the redirect URI
-   `https://api.autom8x.ai/v1/connections/callback`.
+   `https://www.autom8x.ai/api/platform/v1/connections/callback`, production's
+   `CONNECTIONS_REDIRECT_URI` (`snoopy-backend/providers/ehr/README.md`, "Open, for all four").
 2. Copy the client id and the client secret.
 3. In Doppler's production config, append `<id>:<clientId>:<clientSecret>` to
    `PROVIDER_CREDENTIALS` (comma-separated entries; only the first colon ends the id).
