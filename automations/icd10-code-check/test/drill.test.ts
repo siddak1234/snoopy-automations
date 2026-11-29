@@ -23,7 +23,7 @@ import {
  * The SDK's shared failure drill (README, "Build a flow"), on a good run's platform: a made-up note
  * whose run ends with its code (N18.31) kept. v1 calls no provider, so the drill's provider cases
  * are not reached there; its model, timeout and report cases are. v2 reaches the NPI Registry, and
- * v6 the EHR, on its hook's read and its upload's write.
+ * v6 the EHR, on its hook's read and its upload's write, and v7 on its write.
  */
 const flow = resolve(import.meta.dirname, '..');
 const words = ['README.md', 'words.md']
@@ -76,7 +76,7 @@ test('§9 the failure drill on v2: a visit run reaching the NPI Registry, and a 
   );
 });
 
-test('§9 the failure drill on v6: a hook run reading the EHR, and an upload writing to it after its review', async () => {
+test('§9 the failure drill on v6 and v7: a hook run reading the EHR, and an upload writing to it after its review', async () => {
   const flow6 = define(manifests, { today: () => '2026-10-28' });
   const ehrNote = reading(['N18.30'], [{ statement: 'CKD stage 3a', categories: ['N18'] }], {
     patient: {
@@ -110,20 +110,24 @@ test('§9 the failure drill on v6: a hook run reading the EHR, and an upload wri
     hook.some((one) => one.name.startsWith('a') && one.reached),
     'the drill reached the EHR',
   );
-  const held = await runVisit(ehrPlatform(ehrNote, picks, answers));
-  const offered = (held.result as Extract<RunResult, { outcome: 'held' }>).held.decisions ?? [];
-  const continued = answerReview(
-    held.platform,
-    held.request,
-    Object.fromEntries(offered.map((one) => [one.id, 'accepted' as const])),
-  );
-  const write = await failureDrill(flow6, {
-    request: continued,
-    platform: () => ehrPlatform(ehrNote, picks, answers),
-    words,
-  });
-  assert.ok(
-    write.some((one) => one.name.startsWith('a') && one.reached),
-    'the drill reached the write',
-  );
+  // v7's write is v6's step with its own note and one refusal of its own (README, "v7").
+  for (const version of [6, 7]) {
+    const config = { specialties: ['207RN0300X'], ehr: 'ehr-fhir' };
+    const held = await runVisit(ehrPlatform(ehrNote, picks, answers), config, version);
+    const offered = (held.result as Extract<RunResult, { outcome: 'held' }>).held.decisions ?? [];
+    const continued = answerReview(
+      held.platform,
+      held.request,
+      Object.fromEntries(offered.map((one) => [one.id, 'accepted' as const])),
+    );
+    const write = await failureDrill(flow6, {
+      request: continued,
+      platform: () => ehrPlatform(ehrNote, picks, answers),
+      words,
+    });
+    assert.ok(
+      write.some((one) => one.name.startsWith('a') && one.reached),
+      `the drill reached v${version}'s write`,
+    );
+  }
 });

@@ -45,7 +45,7 @@ export function retiredFile(version: number): string {
 /** A retired version's manifest, parsed. */
 export const retiredManifest = (version: number) => JSON.parse(retiredFile(version)) as Manifest;
 
-/** Every version: v1 to v5 from git, and the newest from `manifests/`. */
+/** Every version: v1 to v5 from git, and v6 and the newest, v7, from `manifests/`. */
 export const manifests = [
   ...[1, 2, 3, 4, 5].map(retiredManifest),
   ...readManifests(join(flow, '..', '..', 'manifests'), TEMPLATE_ID),

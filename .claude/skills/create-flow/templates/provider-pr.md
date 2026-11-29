@@ -20,6 +20,10 @@ edit), with only the operations section 3 names, each with its scopes:
   describe: `/create-flow` stops (a platform round).
 - Each operation's scopes are a subset of the provider's; every path is relative; no URL of the
   owner's and no secret (`snoopy-backend/providers/README.md`, "The rules").
+- Its face (`snoopy-backend/providers/README.md`, "The face"): the file's `icon`, and each SMART
+  vendor's, names a mark the menu's `connectionMarks` lists, and its `category` is one of the
+  catalog's. A mark the clients do not draw yet is the backend's, both clients' and an app build's:
+  a platform round, never drawn in the flow (`/create-flow`'s "The face").
 - `snoopy-backend/test/provider-conformance.test.ts` passes; the diff touches no `apps/` source (Gate 5's rule).
 
 ## The menu
@@ -33,7 +37,8 @@ An OAuth2 vendor only; a pasted-key vendor has none (its keys are each workspace
 `smart-backend` vendor's key: `snoopy-backend/providers/README.md`, "SMART Backend Services".
 
 1. In the vendor's developer console, create the app and register the redirect URI
-   `https://api.autom8x.ai/v1/connections/callback`.
+   `https://www.autom8x.ai/api/platform/v1/connections/callback`, production's
+   `CONNECTIONS_REDIRECT_URI` (`snoopy-backend/providers/ehr/README.md`, "Open, for all four").
 2. Copy the client id and the client secret.
 3. In Doppler's production config, append `<id>:<clientId>:<clientSecret>` to
    `PROVIDER_CREDENTIALS` (comma-separated entries; only the first colon ends the id).

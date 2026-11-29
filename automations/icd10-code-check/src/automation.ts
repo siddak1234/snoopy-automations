@@ -42,6 +42,7 @@ import { writeChart } from './v6/chart-write.js';
 import { neverHeld, readNotes, receiveChart } from './v6/hook-steps.js';
 import { SKIPPED, byPath, isHookRun, withNotes } from './v6/paths.js';
 import { hookResult, withChartNote } from './v6/result.js';
+import { writeChartV7 } from './v7/chart-write.js';
 
 /** ICD-10 Code Check, on `defineFlow`: its spec is README.md beside src/. */
 export const TEMPLATE_ID = 'icd10-code-check';
@@ -53,10 +54,11 @@ export const TEMPLATE_ID = 'icd10-code-check';
  * a change's "Other code" (README, "v3"); v4 is v3 carrying health data, its calls naming no
  * models (README, "v4"; `modelsFor`); v5 is v4 with its file field required, so the platform
  * refuses a run without a file before it starts (README, "v5"); v6 is v5 started by an upload or
- * by the EHR's hook, its EHR connection optional (README, "v6"; `v6/`). v5's container keeps its
- * pinned image until v6 is live and v5 is retired.
+ * by the EHR's hook, its EHR connection optional (README, "v6"; `v6/`); v7 is v6 with its chart
+ * note as the EHRs that take one ask, and an EHR that takes none said so (README, "v7"; `v7/`).
+ * v6's container keeps its pinned image until v7 is live and v6 is retired.
  */
-export const SERVED_VERSIONS: readonly number[] = [6];
+export const SERVED_VERSIONS: readonly number[] = [7];
 
 export { prompts };
 
@@ -64,11 +66,12 @@ const today = (): string => new Date().toISOString().slice(0, 10);
 
 /**
  * The flow, for the manifests given: v1's steps and v2's — its batch run's and its visit run's,
- * v3's to v6's the same — each only where a given manifest declares it, so the image (v6 alone)
- * and the suite (all six) build from one list; `match-codes` is v1's on a v1 run and `matchVisit`
- * on any later run. A v6 run the EHR's hook started takes its own path (`byPath`, `withNotes`;
- * README, "v6"): its notes read from the EHR in place of a file, no review and no save, its
- * result the card's codes; an upload's visit adds the chart note after its review. `options` are
+ * v3's to v7's the same — each only where a given manifest declares it, so the image (v7 alone)
+ * and the suite (all seven) build from one list; `match-codes` is v1's on a v1 run and `matchVisit`
+ * on any later run, and `write-chart` v6's on a v6 run and v7's (`writeChartV7`) on a later one.
+ * A v6 or v7 run the EHR's hook started takes its own path (`byPath`, `withNotes`; README, "v6"):
+ * its notes read from the EHR in place of a file, no review and no save, its result the card's
+ * codes; an upload's visit adds the chart note after its review. `options` are
  * for its suite: the day a run starts and the tables the build holds (`check-note`,
  * `check-visit`). Each AI step is run once more on a failure that decided nothing (README,
  * "Retrying a step"): `settle` rethrows while a repeat is left, and never once a model answered.
@@ -101,7 +104,8 @@ export function define(
     'rank-codes': withNotes(rankCodes),
     'review-visit': byPath(reviewVisit, SKIPPED),
     'save-visit': byPath(saveVisit, SKIPPED),
-    'write-chart': writeChart,
+    'write-chart': (context) =>
+      (context.request.templateVersion >= 7 ? writeChartV7 : writeChart)(context),
   };
   const declared = new Set(
     manifests.flatMap((m) => [...m.pipeline, ...(m.batch?.pipeline ?? [])].map((s) => s.id)),

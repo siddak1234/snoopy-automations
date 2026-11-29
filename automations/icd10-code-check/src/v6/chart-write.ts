@@ -6,6 +6,7 @@ import {
   type SettleKind,
   type JsonObject,
   type Step,
+  type StepContext,
   type StepResult,
 } from '@autom8x/automation-sdk';
 
@@ -16,7 +17,7 @@ import { viewOf } from '../view.js';
 import { otherTitles } from '../v2/review.js';
 import { visitAnswers, visitOthers } from '../v2/review-steps.js';
 import { RECORD_NUMBER, birthDateOf, chartNote, patientSearch, visitSearch } from './chart-note.js';
-import { visitCodes } from './codes.js';
+import { visitCodes, type DiagnosisCode } from './codes.js';
 import { onlyMatch } from './fhir.js';
 import { EHR, EHR_FIELD, SKIPPED, byPath } from './paths.js';
 import { NOT_WRITTEN, WORDS_V6 } from './words.js';
@@ -31,7 +32,8 @@ import { NOT_WRITTEN, WORDS_V6 } from './words.js';
  * found exactly; otherwise nothing is written, and the visit's outcome says why — never a patient
  * detail: a call the EHR refused or did not answer ends the step, the run going on with its codes
  * saved (`settle`; the EHR not connected, `optionalConnection`'s line). A hook run, or the EHR not
- * picked, skips the step: no EHR call.
+ * picked, skips the step: no EHR call. `chartWriter` is the step for a version's note and words:
+ * v6's here (`writeChart`), v7's in `automations/icd10-code-check/src/v7/chart-write.ts`.
  */
 
 /** A visit's chart note outcome, the run's `output.chartNote`. */
@@ -64,7 +66,43 @@ const REASONS: Partial<Record<SettleKind, string>> = {
   unconfirmed: NOT_WRITTEN.unconfirmed,
 };
 
-export const writeChart: Step = byPath(async (context) => {
+/**
+ * What `write-chart` found beyond the patient's and the visit's ids, for a version's note (v7's;
+ * v6's reads neither).
+ */
+export interface NoteFound {
+  /** The one Encounter matched, as the EHR answered it. */
+  readonly visit: JsonObject;
+  /**
+   * When the review was approved: the continuation's `decidedAt`. The platform sends it with every
+   * approval, and the same on every attempt: its decision sets `decided_at`, and the continuation
+   * it stores, re-sent as it is, carries it (`decideApproval` and `decideAndContinue` in
+   * `snoopy-backend/apps/runs/src/postgres-approvals.ts`). The contract makes it optional.
+   */
+  readonly decidedAt: string | undefined;
+}
+
+/** What a version's `write-chart` sends and says beyond v6's. */
+export interface ChartWriter {
+  /** The DocumentReference `notes.create` sends. */
+  readonly note: (
+    patientId: string,
+    encounterId: string,
+    codes: readonly DiagnosisCode[],
+    found: NoteFound,
+  ) => JsonObject;
+  /**
+   * A refusal of `notes.create` that is the vendor's answer, not a failure (v7: its vendor takes no
+   * notes): its reason, the step ending ok. Undefined (v6): every refusal is `REASONS`'.
+   */
+  readonly declined?: (error: unknown) => string | undefined;
+}
+
+/** The `write-chart` step for `writer`; v6's is `writeChart`. */
+export const chartWriter = (writer: ChartWriter): Step =>
+  byPath((context) => written(context, writer), SKIPPED);
+
+async function written(context: StepContext, writer: ChartWriter): Promise<StepResult> {
   const { request, state } = context;
   const ehr = optionalConnection(context, EHR_FIELD, EHR);
   if (!ehr.chosen) return { outcome: 'skipped' };
@@ -100,9 +138,17 @@ export const writeChart: Step = byPath(async (context) => {
     part: string,
   ): Promise<{ body: unknown } | { end: StepResult }> => {
     const asked = await settle(context, () =>
-      context.platform.callProvider({ providerId: EHR, operation, input }, { part }),
+      context.platform
+        .callProvider({ providerId: EHR, operation, input }, { part })
+        .catch((error: unknown) => {
+          const declined = operation === 'notes.create' ? writer.declined?.(error) : undefined;
+          if (declined === undefined) throw error;
+          return { declined };
+        }),
     );
-    if (asked.ok) return asked.value;
+    if (asked.ok) {
+      return 'declined' in asked.value ? { end: not(state, asked.value.declined) } : asked.value;
+    }
     const reason = REASONS[asked.kind] ?? NOT_WRITTEN.noAnswer;
     const chart: ChartOutcome = { outcome: 'not written', reason };
     return {
@@ -128,11 +174,15 @@ export const writeChart: Step = byPath(async (context) => {
     return not(state, NOT_WRITTEN.visitNotMatched);
   }
 
+  const found: NoteFound = { visit, decidedAt: request.continuation?.decidedAt };
   const created = await ask(
     'notes.create',
-    chartNote(patientId, visit.id as string, codes),
+    writer.note(patientId, visit.id as string, codes, found),
     'note',
   );
   if ('end' in created) return created.end;
   return kept(state, { outcome: 'written' }, 'ok');
-}, SKIPPED);
+}
+
+/** v6's step: its note (`chartNote`), every refusal `REASONS`'. */
+export const writeChart: Step = chartWriter({ note: chartNote });

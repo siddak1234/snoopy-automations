@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 
 import type {
@@ -16,7 +17,7 @@ import {
 
 import { TEMPLATE_ID, define } from '../src/automation.js';
 import type { TableId } from '../src/tables.js';
-import { manifests, platformFor, type Picks } from './fixtures.js';
+import { manifests, platformFor, reading, type Picks } from './fixtures.js';
 import { childInvoke } from './v2-fixtures.js';
 
 /**
@@ -125,12 +126,13 @@ export async function runHook(
   return { result: platform.results.at(-1)!.result, platform, request: invoke };
 }
 
-/** An upload's v6 visit run with the EHR picked (or `config`), on `platform`. */
+/** An upload's visit run on `version` (v6 unless told) with the EHR picked (or `config`). */
 export async function runVisit(
   platform: RecordingPlatform,
   config: JsonObject = { specialties: ['207RN0300X'], ehr: 'ehr-fhir' },
+  version = 6,
 ): Promise<Ran> {
-  const invoke = { ...childInvoke(config, 1, 6), startedBy: 'manual' } as InvokeRequest;
+  const invoke = { ...childInvoke(config, 1, version), startedBy: 'manual' } as InvokeRequest;
   const result = await flow().execute(invoke, platform);
   await platform.reportResult(invoke.runId, result);
   return { result: platform.results.at(-1)!.result, platform, request: invoke };
@@ -149,6 +151,88 @@ export async function continueVisit(
   return { result: next.results.at(-1)!.result, platform: next, request: invoke };
 }
 
+/**
+ * `ran`'s very request run again on a new platform that keeps its memory, its EHR answering as
+ * `answers` say: a continuation attempted a second time, as the platform re-sends one.
+ */
+export async function runAgain(
+  ran: Ran,
+  answers: EhrAnswers = ehr(),
+  note: JsonObject = visitNote(),
+): Promise<Ran> {
+  const next = ehrPlatform(note, picks, answers);
+  next.memory = ran.platform.memory;
+  const result = await flow().execute(ran.request, next);
+  await next.reportResult(ran.request.runId, result);
+  return { result: next.results.at(-1)!.result, platform: next, request: ran.request };
+}
+
 /** The EHR's calls a platform was asked, as `operation`. */
 export const ehrCalls = (platform: RecordingPlatform): ProviderRequest[] =>
   platform.providerCalls.filter((call) => call.providerId === 'ehr-fhir');
+
+/**
+ * An upload's made-up visit with the EHR picked (`v6-upload.test.ts`, `v7-upload.test.ts`): its
+ * patient as the note prints it, the EHR's answers, and the run held for its review, then answered.
+ */
+export const PATIENT = {
+  name: 'Jane Doe',
+  birthDate: '03/14/1958',
+  sex: null,
+  recordNumber: '000123',
+  provider: null,
+};
+export const visitNote = (patient: JsonObject = PATIENT, visitDate: string | null = '2026-10-12') =>
+  reading(
+    ['I10', 'N18.30'],
+    [
+      { statement: 'Hypertension', categories: ['I10'] },
+      { statement: 'CKD stage 3a, eGFR 52 today', categories: ['N18'] },
+    ],
+    { patient, visitDate },
+  );
+const picks = { CKD: { code: 'N18.31' } };
+
+/** A patient the EHR finds, born on the note's day unless told; `null`, no birth date. */
+export const patient = (id: string, birthDate: string | null = '1958-03-14'): JsonObject => ({
+  resourceType: 'Patient',
+  id,
+  ...(birthDate === null ? {} : { birthDate }),
+});
+export const encounter = (id: string, of = 'p1') => ({
+  resourceType: 'Encounter',
+  id,
+  subject: { reference: `Patient/${of}` },
+});
+
+/** The EHR's answers: the patients and the encounters found, and the write's answer. */
+export const ehr = (
+  patients: JsonObject[] = [patient('p1')],
+  encounters: JsonObject[] = [encounter('e1')],
+  create: { status: number; body: unknown } = { status: 201, body: null },
+): EhrAnswers => ({
+  'patients.search': () => ({ status: 200, body: bundle(patients) }),
+  'encounters.search': () => ({ status: 200, body: bundle(encounters) }),
+  'notes.create': () => create,
+});
+
+export const output = (result: RunResult): JsonObject =>
+  (result as Extract<RunResult, { outcome: 'success' }>).output as JsonObject;
+
+/** The visit run on `version` held for its review, then answered every change accepted. */
+export async function reviewedVisit(
+  answers: EhrAnswers = ehr(),
+  note: JsonObject = visitNote(),
+  config?: JsonObject,
+  version = 6,
+): Promise<{ held: Ran; done: Ran }> {
+  const held = await runVisit(ehrPlatform(note, picks, answers), config, version);
+  assert.equal(held.result.outcome, 'held', JSON.stringify(held.result).slice(0, 200));
+  const offered = (held.result as Extract<RunResult, { outcome: 'held' }>).held.decisions ?? [];
+  const done = await continueVisit(
+    held,
+    Object.fromEntries(offered.map((one) => [one.id, 'accepted' as const])),
+    ehrPlatform(note, picks, answers),
+  );
+  return { held, done };
+}

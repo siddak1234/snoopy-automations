@@ -175,3 +175,16 @@ visit's note", snoopy-backend ADR-0051 Amendment 2): the flow gives it each code
 code table's title) and its line on why (the review's own why, `whyDetail`, section 4). The EHR's
 chart note carries the same lines. A step's line when the EHR is chosen and not connected is the
 SDK's ("Not sent to EHR: EHR isn't connected"), and a refusal of the notes' search the SDK's too.
+
+## 7. v7 (2026-11-29)
+
+**Dated 2026-11-29: these words await the owner's approval.** The line below is the session's (the
+spec's "v7", row 3; `src/v7/words.ts` holds its reason). Every word of sections 1–6 stays.
+
+| Where                                                              | The words                                                                                                  | Whose       |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ----------- |
+| Why a chart note was not written: the EHR takes no notes from apps | it doesn't take notes from apps, so the line reads: Not added to your EHR: it doesn't take notes from apps | the session |
+
+The words the session proposed on 2026-11-28 named the vendor, "Not added to <vendor label>: it
+doesn't take notes from apps."; the platform tells a run nothing of its connection's vendor, so the
+line names "your EHR", as every line of section 6 does (the spec's "v7", the session's choices).

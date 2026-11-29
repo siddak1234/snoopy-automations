@@ -3,10 +3,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { SERVED_VERSIONS } from '../src/automation.js';
 import { EHR, EHR_FIELD } from '../src/v6/paths.js';
 import { WORDS_V6 } from '../src/v6/words.js';
-import { flow, manifests, retiredFile } from './fixtures.js';
+import { flow, retiredFile } from './fixtures.js';
 
 /**
  * v6's manifest (README, "v6"; BUILD-PLAN 30.6.1 and 30.21.5): v5's, word for word, but its
@@ -14,8 +13,8 @@ import { flow, manifests, retiredFile } from './fixtures.js';
  * the EHR's `patient-view` hook — the EHR connection, optional, with the operations the code calls
  * and only their scopes, the setup's Connections section and its "Integrations" renamed
  * "Continuous improvement" (30.10.4), the two steps of the EHR, and the output's `diagnosisCodes`
- * and `chartNote`. This image serves v6 alone; v5 was retired once v6 was live, and its file is
- * read from git (`retiredFile`).
+ * and `chartNote`. v5 was retired once v6 was live, and its file is read from git (`retiredFile`);
+ * v6's file stays while v6 may be served, and this image serves v7 (`v7-manifest.test.ts`).
  */
 
 type Json = Record<string, any>;
@@ -157,18 +156,4 @@ test("its output adds the card's codes and the visit's chart note outcome; v5's 
   assert.equal(diagnosisCodes.maxItems, 12);
   assert.deepEqual(chartNote.required, ['outcome']);
   assert.deepEqual(v6.outputSchema.required, v5.outputSchema.required);
-});
-
-test('this image serves v6 alone, its one file in manifests/; v1 to v5 were retired and git keeps theirs', () => {
-  assert.deepEqual(SERVED_VERSIONS, [6]);
-  const dockerfile = readFileSync(join(flow, 'Dockerfile'), 'utf8');
-  assert.match(dockerfile, /^COPY --chown=node:node manifests\/icd10-code-check\.v6\.json /mu);
-  assert.deepEqual(
-    readdirSync(manifestsDir).filter((file) => file.startsWith('icd10-code-check.')),
-    ['icd10-code-check.v6.json'],
-  );
-  assert.deepEqual(
-    manifests.map((each) => each.version),
-    [1, 2, 3, 4, 5, 6],
-  );
 });
