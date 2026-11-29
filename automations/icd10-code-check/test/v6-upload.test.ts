@@ -2,19 +2,23 @@ import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import { test } from 'node:test';
 
-import { notSentLine, type JsonObject, type RunResult } from '@autom8x/automation-sdk';
+import { notSentLine, type JsonObject } from '@autom8x/automation-sdk';
 import { refusalFixture } from '@autom8x/automation-sdk/testing';
 
 import { NOTE_CATEGORY, NOTE_CONTENT_TYPE, NOTE_TYPE } from '../src/v6/chart-note.js';
 import { reading } from './fixtures.js';
 import {
+  PATIENT,
   bundle,
-  continueVisit,
+  ehr,
   ehrCalls,
   ehrPlatform,
+  encounter,
+  output,
+  patient,
+  reviewedVisit,
   runVisit,
-  type EhrAnswers,
-  type Ran,
+  visitNote,
 } from './v6-fixtures.js';
 
 /**
@@ -24,67 +28,6 @@ import {
  * one of that patient's visits on the note's date. Never before the review, never to a match that
  * is not exact, never with the EHR not picked. Every patient, record number and id here is made up.
  */
-
-const PATIENT = {
-  name: 'Jane Doe',
-  birthDate: '03/14/1958',
-  sex: null,
-  recordNumber: '000123',
-  provider: null,
-};
-const visitNote = (patient: JsonObject = PATIENT, visitDate: string | null = '2026-10-12') =>
-  reading(
-    ['I10', 'N18.30'],
-    [
-      { statement: 'Hypertension', categories: ['I10'] },
-      { statement: 'CKD stage 3a, eGFR 52 today', categories: ['N18'] },
-    ],
-    { patient, visitDate },
-  );
-const picks = { CKD: { code: 'N18.31' } };
-
-/** A patient the EHR finds, born on the note's day unless told; `null`, no birth date. */
-const patient = (id: string, birthDate: string | null = '1958-03-14'): JsonObject => ({
-  resourceType: 'Patient',
-  id,
-  ...(birthDate === null ? {} : { birthDate }),
-});
-const encounter = (id: string, of = 'p1') => ({
-  resourceType: 'Encounter',
-  id,
-  subject: { reference: `Patient/${of}` },
-});
-
-/** The EHR's answers: the patients and the encounters found, and the write's answer. */
-const ehr = (
-  patients: JsonObject[] = [patient('p1')],
-  encounters: JsonObject[] = [encounter('e1')],
-  create: { status: number; body: unknown } = { status: 201, body: null },
-): EhrAnswers => ({
-  'patients.search': () => ({ status: 200, body: bundle(patients) }),
-  'encounters.search': () => ({ status: 200, body: bundle(encounters) }),
-  'notes.create': () => create,
-});
-
-const output = (result: RunResult): JsonObject =>
-  (result as Extract<RunResult, { outcome: 'success' }>).output as JsonObject;
-
-/** The visit run held for its review, then answered every change accepted. */
-async function reviewedVisit(
-  answers: EhrAnswers = ehr(),
-  note: JsonObject = visitNote(),
-  config?: JsonObject,
-): Promise<{ held: Ran; done: Ran }> {
-  const held = await runVisit(ehrPlatform(note, picks, answers), config);
-  assert.equal(held.result.outcome, 'held', JSON.stringify(held.result).slice(0, 200));
-  const offered = (held.result as Extract<RunResult, { outcome: 'held' }>).held.decisions ?? [];
-  const done = await continueVisit(
-    held,
-    Object.fromEntries(offered.map((one) => [one.id, 'accepted' as const])),
-    ehrPlatform(note, picks, answers),
-  );
-  return { held, done };
-}
 
 test('an exact match: one note written after the review, the approved codes with their names and why', async () => {
   const { held, done } = await reviewedVisit();

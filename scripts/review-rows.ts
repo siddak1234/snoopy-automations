@@ -28,15 +28,23 @@ export const LIVE_FLOWS: ReadonlySet<string> = new Set([
 const GENERATED = ['package-lock.json', 'docs/MAP.md', 'docs/repo-facts/snoopy-automations.json'];
 
 export interface Menu {
-  providers: { id: string; operations: { name: string }[] }[];
+  providers: {
+    id: string;
+    displayName?: string;
+    icon?: string;
+    operations: { name: string }[];
+    vendors?: { id: string; icon: string }[];
+  }[];
   capabilities: string[];
+  connectionMarks?: string[];
+  connectionMarkExceptions?: { provider: string }[];
 }
 
 interface ManifestShape {
   templateId: string;
   version: number;
   requiredCapabilities?: string[];
-  requiredConnections?: { providerId: string }[];
+  requiredConnections?: { providerId: string; displayName?: string }[];
   pipeline?: { id: string; kicker?: string }[];
   items?: { pipeline?: { id: string }[] };
   batch?: { pipeline?: { id: string }[] };
@@ -92,24 +100,53 @@ const operationsOf = (menu: Menu, providers: Iterable<string>) =>
   );
 
 /**
- * B2.4: every manifest's providers are the menu's, and every operation literal under a flow's
- * `src` (or the kit's) is an operation of a provider that flow's manifests (or that kit file's
- * `providerId: '…'` literals) declare. `only` limits it to one flow.
+ * A connection's face (`snoopy-backend/providers/README.md`, "The face", the rule's one home): the
+ * menu's mark for the provider — its `icon` among `connectionMarks`, or the provider among
+ * `connectionMarkExceptions` — and each of its vendors' `icon` among `connectionMarks`. None is a
+ * new logo, which a flow never invents: a platform round (`/create-flow`'s order.md, "The check").
+ */
+function faceProblems(menu: Menu, provider: Menu['providers'][number]): string[] {
+  const marks = new Set(menu.connectionMarks ?? []);
+  const excepted = (menu.connectionMarkExceptions ?? []).some(
+    (one) => one.provider === provider.id,
+  );
+  return [
+    ...(excepted || marks.has(provider.icon ?? '')
+      ? []
+      : [`${provider.id}'s icon ${provider.icon ?? '(none)'} is not a mark the menu lists`]),
+    ...(provider.vendors ?? [])
+      .filter((vendor) => !marks.has(vendor.icon))
+      .map((vendor) => `${provider.id}'s vendor ${vendor.id} has no mark the menu lists`),
+  ];
+}
+
+/**
+ * B2.4: every manifest's providers are the menu's, each named as the menu names it (its
+ * `displayName`) and drawn with the menu's mark (`faceProblems`), and every operation literal
+ * under a flow's `src` (or the kit's) is an operation of a provider that flow's manifests (or that
+ * kit file's `providerId: '…'` literals) declare. `only` limits it to one flow.
  */
 export function menuProblems(base = root, menu = readMenu(base), only?: string): string[] {
   const problems: string[] = [];
-  const known = new Set(menu.providers.map((provider) => provider.id));
+  const known = new Map(menu.providers.map((provider) => [provider.id, provider]));
   const flows = flowIds(base).filter((id) => only === undefined || id === only);
   for (const id of flows) {
     const declared = new Set<string>();
     for (const manifest of manifestsOf(base, id)) {
-      for (const { providerId } of manifest.requiredConnections ?? []) {
+      const file = `manifests/${id}.v${manifest.version}.json`;
+      for (const { providerId, displayName } of manifest.requiredConnections ?? []) {
         declared.add(providerId);
-        if (!known.has(providerId)) {
+        const provider = known.get(providerId);
+        if (provider === undefined) {
+          problems.push(`${file}: ${providerId} is not in the menu`);
+          continue;
+        }
+        if (displayName !== provider.displayName) {
           problems.push(
-            `manifests/${id}.v${manifest.version}.json: ${providerId} is not in the menu`,
+            `${file}: ${providerId} is named "${displayName}", the menu names it "${provider.displayName}"`,
           );
         }
+        problems.push(...faceProblems(menu, provider).map((problem) => `${file}: ${problem}`));
       }
     }
     problems.push(...literalProblems(base, join(base, 'automations', id, 'src'), menu, declared));

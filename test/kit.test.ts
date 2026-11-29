@@ -69,24 +69,27 @@ test('.claude/settings.json runs the three kit hooks', () => {
 /**
  * `/create-flow` stage 4 runs the kit's `build-round` (carried byte for byte) with the arguments
  * its SKILL.md names, and they are the ones the carried script takes: `session`, which replaced
- * `runDir` (BUILD-PLAN 30.17.2; briefs, summaries and verdicts travel inline). The script runs as
- * the Workflow tool runs it, an async function body, with stand-in agents; the design finds the
- * task is not a build, so no lane runs and the hygiene stage reads that session. No file of the
- * skill, nor the research workflows, names a run folder.
+ * `runDir` (BUILD-PLAN 30.17.2; briefs, summaries and verdicts travel inline), and `roles`, this
+ * repository's role agent, `flows` (ENGINEERING-STANDARD (g)). The script runs as the Workflow
+ * tool runs it, an async function body, with stand-in agents; the design finds the task is not a
+ * build, so no lane runs and the hygiene stage reads that session. No file of the skill, nor the
+ * research workflows, names a run folder.
  */
-test('/create-flow calls build-round with { session, task, lanes }, the arguments it takes', async () => {
+test('/create-flow calls build-round with { session, task, lanes, roles }, the arguments it takes', async () => {
   const skillRoot = join(repositoryRoot, '.claude/skills/create-flow');
   const skill = readFileSync(join(skillRoot, 'SKILL.md'), 'utf8');
   const call = /`build-round` workflow[\s\S]*?with `(\{[^`]*\})`/u.exec(skill)?.[1] ?? '';
   const keys = [...call.replace(/\[[^\]]*\]/gu, '').matchAll(/(\w+)\s*(?=[,:}])/gu)].map(
     (m) => m[1]!,
   );
-  assert.deepEqual(keys, ['session', 'task', 'lanes'], `SKILL.md's call: ${call}`);
+  assert.deepEqual(keys, ['session', 'task', 'lanes', 'roles'], `SKILL.md's call: ${call}`);
+  assert.match(call, /roles: \['flows'\]/u, 'the flows agent checks and reviews the lane');
   const session = '/scratch/project/session';
   const given: Record<string, unknown> = {
     session,
     task: 'a flow',
     lanes: [{ repo: 'snoopy-automations', clone: '/scratch/clones/snoopy-automations' }],
+    roles: ['flows'],
     runDir: '/scratch/run',
   };
   const prompts: string[] = [];
@@ -126,6 +129,37 @@ test('/create-flow calls build-round with { session, task, lanes }, the argument
   ].filter((f) => statSync(f).isFile());
   for (const file of files)
     assert.doesNotMatch(readFileSync(file, 'utf8'), /<runDir>|\$\{runDir\}|\{ runDir\b/u, file);
+});
+
+/**
+ * This repository's role agent, `flows` (ENGINEERING-STANDARD (g), "The template", which all four
+ * follow): its own file, never kit; read-only tools; both jobs, the second with the reviewer's
+ * checks; a body of 40 lines or fewer naming this repository's homes (each one's existence is the
+ * reference audit's, `scripts/audit-doc-references.mjs`).
+ */
+test('the flows role agent follows the template of ENGINEERING-STANDARD (g)', () => {
+  const text = readFileSync(join(repositoryRoot, '.claude/agents/flows.md'), 'utf8');
+  const [, fm, body] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/u.exec(text) ?? [];
+  const field = (key: string) => new RegExp(`^${key}: (.*)$`, 'mu').exec(fm ?? '')?.[1];
+  assert.equal(field('name'), 'flows');
+  assert.equal(field('tools'), 'Read, Grep, Glob, Bash', 'least privilege: it reads, never writes');
+  assert.equal(field('model'), 'inherit');
+  assert.match(field('description') ?? '', /Job \(a\).*job \(b\)/su);
+  assert.match(
+    body ?? '',
+    /<!-- autom8x role agent v1 — snoopy-automations\/\.claude\/agents\/flows\.md; this repository's own, not kit;/u,
+  );
+  assert.ok((body ?? '').trim().split('\n').length <= 40, 'body over 40 lines');
+  for (const part of [
+    "**The flows' standards: each rule's one home.**",
+    '**Job (a): the design check.**',
+    '**Job (b): the one review',
+    '`.claude/agents/reviewer.md`',
+    '`contract/schemas/platform-menu.json`',
+    '`.claude/skills/create-flow/SKILL.md`',
+  ]) {
+    assert.ok(body?.includes(part), part);
+  }
 });
 
 /**

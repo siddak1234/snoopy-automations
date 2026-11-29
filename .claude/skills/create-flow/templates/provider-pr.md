@@ -20,6 +20,10 @@ edit), with only the operations section 3 names, each with its scopes:
   describe: `/create-flow` stops (a platform round).
 - Each operation's scopes are a subset of the provider's; every path is relative; no URL of the
   owner's and no secret (`snoopy-backend/providers/README.md`, "The rules").
+- Its face (`snoopy-backend/providers/README.md`, "The face"): the file's `icon`, and each SMART
+  vendor's, names a mark the menu's `connectionMarks` lists, and its `category` is one of the
+  catalog's. A mark the clients do not draw yet is the backend's, both clients' and an app build's:
+  a platform round, never drawn in the flow (`/create-flow`'s "The face").
 - `snoopy-backend/test/provider-conformance.test.ts` passes; the diff touches no `apps/` source (Gate 5's rule).
 
 ## The menu

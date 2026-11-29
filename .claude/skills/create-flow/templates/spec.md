@@ -34,7 +34,7 @@ brief does not carry is not written here.
 | Name       |       | 80 characters; the document, then the job ("Invoice Processing", "Resume Screening")                                                                                                                                                                                                                                                                                                                                           |
 | One line   |       | 200 characters: what it does, in a person's words                                                                                                                                                                                                                                                                                                                                                                              |
 | Department |       | one of HR, Accounting, Finance, Legal, Compliance, Data, Operations, Sales, Marketing, Customer Support, IT, Engineering, Product, Procurement, Administration, Research; the flow joins it. None fits the domain exactly: stage 1 says so and offers a new department, a platform change (section 10), never the nearest (the ICD-10 pilot, F2: "The flow is under healthcare not compliance" — the session chose Compliance) |
-| Icon       |       | the menu lists no icons yet (`contract/schemas/platform-menu.json`): leave it blank. The manifest's required `display.icon` keeps the template's `Sparkles`, and the app draws a placeholder for a name it does not have; a new icon is a platform round (section 10)                                                                                                                                                          |
+| Icon       |       | the menu lists no flow icons yet (`contract/schemas/platform-menu.json`; its `connectionMarks` are the connections', section 3): leave it blank. The manifest's required `display.icon` keeps the template's `Sparkles`, and the app draws a placeholder for a name it does not have; a new icon is a platform round (section 10)                                                                                              |
 | Price      |       | US dollars a month, cents at most; 0 unless the owner says                                                                                                                                                                                                                                                                                                                                                                     |
 | Manifest   |       | its bytes as committed (pretty-printed, whitespace counted), at most the menu's `limits.manifest.bytes` (`contract/schemas/platform-menu.json`): the platform's Flow CD refuses a bigger one before its validator, and Verify's `test/conformance.test.ts` fails it. Written measured once the manifest is (a long `select` or many fields grow it: the ICD-10 pilot's v2 is 130,072 bytes)                                    |
 
@@ -78,6 +78,15 @@ person decides".
 
 | Provider | Why, as the person reads it (200) | Operations it calls | Required, or optional with None |
 | -------- | --------------------------------- | ------------------- | ------------------------------- |
+
+**The face** (its one home: `snoopy-backend/providers/README.md`, "The face"): a connection is
+drawn by its vendor's mark, then its name, as the menu gives them — a provider's `displayName` and
+`icon`, an EHR by the vendor the clinic signed in to, its `label` and `icon` (the menu's
+`vendors[]`). The Provider cell is the menu's `displayName` word for word, and so is the
+manifest's (`test/menu.test.ts`). An EHR operation not in all four vendors' `operations`: its row
+says which vendors it serves and what a run says on the others, whose call the platform refuses
+(403 `vendor_operation_unsupported`) before anything is sent. A mark the menu lacks
+(`connectionMarks`) is section 10: a logo is never drawn in a flow.
 
 A new version of a live flow adds no required connection and asks no connection for more scopes
 (the owner: "connections are optional. why would a user have to connect to update?"), unless its
@@ -173,8 +182,10 @@ Only a provider, or an operation, the menu does not list: one provider file in `
 built from `.claude/skills/create-flow/templates/provider-pr.md` with the owner's console steps and
 merged before this flow (`.claude/skills/create-flow/templates/order.md`, step 1). Anything else sections 1–8 need that the
 platform does not offer is a platform change — a block, a page part, a question form or a target
-(the platform's ADR-0048 decision 12), and a control, a capability, a trigger, a department or an
-icon (a platform round under v3: a flow has no platform lane, 29.3.2): `/create-flow` stops, and
+(the platform's ADR-0048 decision 12), and a control, a capability, a trigger, a department, an
+icon or a connection's logo, a mark the menu's `connectionMarks` lacks (a platform round under v3:
+a flow has no platform lane, 29.3.2; a logo is the backend's, both clients' and an app build's):
+`/create-flow` stops, and
 this flow waits for that round. Each gap the menu leaves is shown to the owner at stage 1 as
 "workaround with today's blocks" beside "a new block (platform round)", for the owner to pick (the
 ICD-10 pilot: the owner rejected the setup switches and the one approval per run (2026-10-28

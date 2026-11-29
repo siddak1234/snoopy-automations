@@ -43,7 +43,7 @@
 ### Automations
 
 - `automations/candidate-reviewer/` (`@autom8x/candidate-reviewer`): Resume Screening (v5; Candidate Reviewer at v1): reads a job description once into the job's reading, then reads each candidate's resume — … · manifests v5
-- `automations/icd10-code-check/` (`@autom8x/icd10-code-check`): Checks a visit's diagnosis codes against the note. You accept or deny each change. Test charts only for now. · manifests v6
+- `automations/icd10-code-check/` (`@autom8x/icd10-code-check`): Checks a visit's diagnosis codes against the note. You accept or deny each change. Test charts only for now. · manifests v6, v7
 - `automations/invoice-processing/` (`@autom8x/invoice-processing`): Invoice Processing (v9): reads every bill, invoice, receipt, credit note, statement and other financial document in a PDF or photo — each i… · manifests v9
 
 ### Packages
@@ -108,6 +108,7 @@
 - skill `new-automation-version`: Use when adding a new automation, or a new manifest version of an existing one, in snoopy-automations. Walks the template or the existing folder, the manifest,… ([.claude/skills/new-automation-version/SKILL.md](../.claude/skills/new-automation-version/SKILL.md))
 - agent `builder`: Builds one lane from its brief in a scratch clone, heavy steps under the gate lock, docs in the same commit. Returns its summary (2 KB or less) and leftovers l… ([.claude/agents/builder.md](../.claude/agents/builder.md))
 - agent `explorer`: Read-only search. Use to find where something lives or is described before reading or editing; returns path:line findings and what was not found. Never edits. ([.claude/agents/explorer.md](../.claude/agents/explorer.md))
+- agent `flows`: The flows' role agent (snoopy-automations), /create-flow's partner. Job (a), the design check, returns the flows' sheet for a round's plan or a flow's spec and… ([.claude/agents/flows.md](../.claude/agents/flows.md))
 - agent `researcher`: Researches one lens of a flow idea on the web and in the given clones, read-only. Every finding is a URL, an exact quote and a source tier; "not found" is a va… ([.claude/agents/researcher.md](../.claude/agents/researcher.md))
 - agent `reviewer`: Single-pass review of a branch before it lands. Checks correctness, docs kept true (D) and leftovers (A); returns a PASS, FAIL or UNKNOWN verdict with 10 findi… ([.claude/agents/reviewer.md](../.claude/agents/reviewer.md))
 - hook `PreToolUse` (`Bash|Write|Edit|NotebookEdit|Artifact`): `guard.mjs`

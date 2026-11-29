@@ -101,23 +101,922 @@
     "smart-backend",
     "smart-launch"
   ],
+  "connectionMarks": [
+    "QuickBooksLogo",
+    "GoogleLogo",
+    "EpicLogo",
+    "OracleHealthLogo",
+    "EClinicalWorksLogo",
+    "AthenahealthLogo"
+  ],
+  "connectionMarkExceptions": [
+    {
+      "provider": "nppes",
+      "reason": "A public registry with no brand."
+    },
+    {
+      "provider": "slack",
+      "reason": "No live flow uses it."
+    },
+    {
+      "provider": "ehr-fhir",
+      "reason": "Its provider-level icon is never drawn: its vendors are."
+    }
+  ],
   "providers": [
     {
       "id": "ehr-fhir",
       "displayName": "EHR",
+      "icon": "FirstAid",
+      "category": "Healthcare",
       "auth": "smart-launch",
+      "vendors": [
+        {
+          "id": "epic-test",
+          "label": "Epic (test system)",
+          "icon": "EpicLogo",
+          "test": true,
+          "operations": [
+            "capability.read",
+            "accounts.search",
+            "account.read",
+            "adverseEvents.search",
+            "adverseEvent.read",
+            "allergyIntolerances.search",
+            "allergyIntolerance.read",
+            "appointments.search",
+            "appointment.read",
+            "binaries.search",
+            "binary.read",
+            "bodyStructures.search",
+            "bodyStructure.read",
+            "carePlans.search",
+            "carePlan.read",
+            "careTeams.search",
+            "careTeam.read",
+            "claims.search",
+            "claim.read",
+            "communications.search",
+            "communication.read",
+            "conceptMap.read",
+            "conditions.search",
+            "condition.read",
+            "diagnoses.search",
+            "consents.search",
+            "consent.read",
+            "contracts.search",
+            "contract.read",
+            "coverages.search",
+            "coverage.read",
+            "devices.search",
+            "device.read",
+            "deviceRequests.search",
+            "deviceRequest.read",
+            "deviceUseStatements.search",
+            "deviceUseStatement.read",
+            "diagnosticReports.search",
+            "diagnosticReport.read",
+            "notes.search",
+            "notes.read",
+            "notes.create",
+            "encounters.search",
+            "encounter.read",
+            "endpoints.search",
+            "endpoint.read",
+            "episodesOfCare.search",
+            "episodeOfCare.read",
+            "explanationsOfBenefit.search",
+            "explanationOfBenefit.read",
+            "familyMemberHistories.search",
+            "familyMemberHistory.read",
+            "flags.search",
+            "flag.read",
+            "goals.search",
+            "goal.read",
+            "groups.search",
+            "group.read",
+            "imagingStudies.search",
+            "imagingStudy.read",
+            "immunizations.search",
+            "immunization.read",
+            "immunizationRecommendations.search",
+            "immunizationRecommendation.read",
+            "lists.search",
+            "list.read",
+            "locations.search",
+            "location.read",
+            "measures.search",
+            "measure.read",
+            "measureReports.search",
+            "measureReport.read",
+            "media.search",
+            "media.read",
+            "medications.search",
+            "medication.read",
+            "medicationAdministrations.search",
+            "medicationAdministration.read",
+            "medicationDispenses.search",
+            "medicationDispense.read",
+            "medicationRequests.search",
+            "medicationRequest.read",
+            "medicationStatements.search",
+            "medicationStatement.read",
+            "nutritionOrders.search",
+            "nutritionOrder.read",
+            "observations.search",
+            "observation.read",
+            "organizations.search",
+            "organization.read",
+            "patients.search",
+            "patient.read",
+            "practitioners.search",
+            "practitioner.read",
+            "practitionerRoles.search",
+            "practitionerRole.read",
+            "procedures.search",
+            "procedure.read",
+            "provenance.read",
+            "questionnaires.search",
+            "questionnaire.read",
+            "questionnaireResponses.search",
+            "questionnaireResponse.read",
+            "relatedPersons.search",
+            "relatedPerson.read",
+            "requestGroups.search",
+            "requestGroup.read",
+            "researchStudies.search",
+            "researchStudy.read",
+            "researchSubjects.search",
+            "researchSubject.read",
+            "serviceRequests.search",
+            "serviceRequest.read",
+            "specimens.search",
+            "specimen.read",
+            "substances.search",
+            "substance.read",
+            "tasks.search",
+            "task.read",
+            "valueSet.read"
+          ]
+        },
+        {
+          "id": "epic",
+          "label": "Epic",
+          "icon": "EpicLogo",
+          "operations": [
+            "capability.read",
+            "accounts.search",
+            "account.read",
+            "adverseEvents.search",
+            "adverseEvent.read",
+            "allergyIntolerances.search",
+            "allergyIntolerance.read",
+            "appointments.search",
+            "appointment.read",
+            "binaries.search",
+            "binary.read",
+            "bodyStructures.search",
+            "bodyStructure.read",
+            "carePlans.search",
+            "carePlan.read",
+            "careTeams.search",
+            "careTeam.read",
+            "claims.search",
+            "claim.read",
+            "communications.search",
+            "communication.read",
+            "conceptMap.read",
+            "conditions.search",
+            "condition.read",
+            "diagnoses.search",
+            "consents.search",
+            "consent.read",
+            "contracts.search",
+            "contract.read",
+            "coverages.search",
+            "coverage.read",
+            "devices.search",
+            "device.read",
+            "deviceRequests.search",
+            "deviceRequest.read",
+            "deviceUseStatements.search",
+            "deviceUseStatement.read",
+            "diagnosticReports.search",
+            "diagnosticReport.read",
+            "notes.search",
+            "notes.read",
+            "notes.create",
+            "encounters.search",
+            "encounter.read",
+            "endpoints.search",
+            "endpoint.read",
+            "episodesOfCare.search",
+            "episodeOfCare.read",
+            "explanationsOfBenefit.search",
+            "explanationOfBenefit.read",
+            "familyMemberHistories.search",
+            "familyMemberHistory.read",
+            "flags.search",
+            "flag.read",
+            "goals.search",
+            "goal.read",
+            "groups.search",
+            "group.read",
+            "imagingStudies.search",
+            "imagingStudy.read",
+            "immunizations.search",
+            "immunization.read",
+            "immunizationRecommendations.search",
+            "immunizationRecommendation.read",
+            "lists.search",
+            "list.read",
+            "locations.search",
+            "location.read",
+            "measures.search",
+            "measure.read",
+            "measureReports.search",
+            "measureReport.read",
+            "media.search",
+            "media.read",
+            "medications.search",
+            "medication.read",
+            "medicationAdministrations.search",
+            "medicationAdministration.read",
+            "medicationDispenses.search",
+            "medicationDispense.read",
+            "medicationRequests.search",
+            "medicationRequest.read",
+            "medicationStatements.search",
+            "medicationStatement.read",
+            "nutritionOrders.search",
+            "nutritionOrder.read",
+            "observations.search",
+            "observation.read",
+            "organizations.search",
+            "organization.read",
+            "patients.search",
+            "patient.read",
+            "practitioners.search",
+            "practitioner.read",
+            "practitionerRoles.search",
+            "practitionerRole.read",
+            "procedures.search",
+            "procedure.read",
+            "provenance.read",
+            "questionnaires.search",
+            "questionnaire.read",
+            "questionnaireResponses.search",
+            "questionnaireResponse.read",
+            "relatedPersons.search",
+            "relatedPerson.read",
+            "requestGroups.search",
+            "requestGroup.read",
+            "researchStudies.search",
+            "researchStudy.read",
+            "researchSubjects.search",
+            "researchSubject.read",
+            "serviceRequests.search",
+            "serviceRequest.read",
+            "specimens.search",
+            "specimen.read",
+            "substances.search",
+            "substance.read",
+            "tasks.search",
+            "task.read",
+            "valueSet.read"
+          ],
+          "events": [
+            "patient-view"
+          ]
+        },
+        {
+          "id": "oracle-health-test",
+          "label": "Oracle Health (test system)",
+          "icon": "OracleHealthLogo",
+          "test": true,
+          "operations": [
+            "capability.read",
+            "accounts.search",
+            "account.read",
+            "allergyIntolerances.search",
+            "allergyIntolerance.read",
+            "appointments.search",
+            "appointment.read",
+            "binary.read",
+            "carePlans.search",
+            "carePlan.read",
+            "careTeams.search",
+            "careTeam.read",
+            "chargeItems.search",
+            "chargeItem.read",
+            "communications.search",
+            "communication.read",
+            "conditions.search",
+            "condition.read",
+            "diagnoses.search",
+            "diagnoses.create",
+            "consents.search",
+            "consent.read",
+            "coverages.search",
+            "coverage.read",
+            "devices.search",
+            "device.read",
+            "diagnosticReports.search",
+            "diagnosticReport.read",
+            "notes.search",
+            "notes.read",
+            "notes.create",
+            "encounters.search",
+            "encounter.read",
+            "familyMemberHistories.search",
+            "familyMemberHistory.read",
+            "goals.search",
+            "goal.read",
+            "immunizations.search",
+            "immunization.read",
+            "insurancePlans.search",
+            "insurancePlan.read",
+            "locations.search",
+            "location.read",
+            "media.read",
+            "medicationAdministrations.search",
+            "medicationAdministration.read",
+            "medicationDispenses.search",
+            "medicationDispense.read",
+            "medicationRequests.search",
+            "medicationRequest.read",
+            "nutritionOrders.search",
+            "nutritionOrder.read",
+            "observations.search",
+            "observation.read",
+            "organizations.search",
+            "organization.read",
+            "patients.search",
+            "patient.read",
+            "persons.search",
+            "person.read",
+            "practitioners.search",
+            "practitioner.read",
+            "procedures.search",
+            "procedure.read",
+            "provenances.search",
+            "provenance.read",
+            "questionnaires.search",
+            "questionnaire.read",
+            "questionnaireResponses.search",
+            "questionnaireResponse.read",
+            "relatedPersons.search",
+            "relatedPerson.read",
+            "schedules.search",
+            "schedule.read",
+            "serviceRequests.search",
+            "serviceRequest.read",
+            "slots.search",
+            "slot.read",
+            "specimens.search",
+            "specimen.read"
+          ]
+        },
+        {
+          "id": "oracle-health",
+          "label": "Oracle Health",
+          "icon": "OracleHealthLogo",
+          "operations": [
+            "capability.read",
+            "accounts.search",
+            "account.read",
+            "allergyIntolerances.search",
+            "allergyIntolerance.read",
+            "appointments.search",
+            "appointment.read",
+            "binary.read",
+            "carePlans.search",
+            "carePlan.read",
+            "careTeams.search",
+            "careTeam.read",
+            "chargeItems.search",
+            "chargeItem.read",
+            "communications.search",
+            "communication.read",
+            "conditions.search",
+            "condition.read",
+            "diagnoses.search",
+            "diagnoses.create",
+            "consents.search",
+            "consent.read",
+            "coverages.search",
+            "coverage.read",
+            "devices.search",
+            "device.read",
+            "diagnosticReports.search",
+            "diagnosticReport.read",
+            "notes.search",
+            "notes.read",
+            "notes.create",
+            "encounters.search",
+            "encounter.read",
+            "familyMemberHistories.search",
+            "familyMemberHistory.read",
+            "goals.search",
+            "goal.read",
+            "immunizations.search",
+            "immunization.read",
+            "insurancePlans.search",
+            "insurancePlan.read",
+            "locations.search",
+            "location.read",
+            "media.read",
+            "medicationAdministrations.search",
+            "medicationAdministration.read",
+            "medicationDispenses.search",
+            "medicationDispense.read",
+            "medicationRequests.search",
+            "medicationRequest.read",
+            "nutritionOrders.search",
+            "nutritionOrder.read",
+            "observations.search",
+            "observation.read",
+            "organizations.search",
+            "organization.read",
+            "patients.search",
+            "patient.read",
+            "persons.search",
+            "person.read",
+            "practitioners.search",
+            "practitioner.read",
+            "procedures.search",
+            "procedure.read",
+            "provenances.search",
+            "provenance.read",
+            "questionnaires.search",
+            "questionnaire.read",
+            "questionnaireResponses.search",
+            "questionnaireResponse.read",
+            "relatedPersons.search",
+            "relatedPerson.read",
+            "schedules.search",
+            "schedule.read",
+            "serviceRequests.search",
+            "serviceRequest.read",
+            "slots.search",
+            "slot.read",
+            "specimens.search",
+            "specimen.read"
+          ]
+        },
+        {
+          "id": "eclinicalworks-test",
+          "label": "eClinicalWorks (test system)",
+          "icon": "EClinicalWorksLogo",
+          "test": true,
+          "operations": [
+            "capability.read",
+            "accounts.search",
+            "account.read",
+            "activityDefinitions.search",
+            "activityDefinition.read",
+            "allergyIntolerances.search",
+            "allergyIntolerance.read",
+            "basics.search",
+            "basic.read",
+            "binary.read",
+            "carePlans.search",
+            "carePlan.read",
+            "careTeams.search",
+            "careTeam.read",
+            "claim.read",
+            "conditions.search",
+            "condition.read",
+            "diagnoses.search",
+            "coverages.search",
+            "coverage.read",
+            "devices.search",
+            "device.read",
+            "diagnosticReports.search",
+            "diagnosticReport.read",
+            "notes.search",
+            "notes.read",
+            "encounters.search",
+            "encounter.read",
+            "goals.search",
+            "goal.read",
+            "immunizations.search",
+            "immunization.read",
+            "locations.search",
+            "location.read",
+            "media.search",
+            "media.read",
+            "medications.search",
+            "medication.read",
+            "medicationAdministrations.search",
+            "medicationAdministration.read",
+            "medicationDispenses.search",
+            "medicationDispense.read",
+            "medicationRequests.search",
+            "medicationRequest.read",
+            "observations.search",
+            "observation.read",
+            "organizations.search",
+            "organization.read",
+            "patients.search",
+            "patient.read",
+            "practitioners.search",
+            "practitioner.read",
+            "practitionerRoles.search",
+            "practitionerRole.read",
+            "procedures.search",
+            "procedure.read",
+            "provenances.search",
+            "provenance.read",
+            "questionnaires.search",
+            "questionnaire.read",
+            "questionnaireResponses.search",
+            "questionnaireResponse.read",
+            "relatedPersons.search",
+            "relatedPerson.read",
+            "serviceRequests.search",
+            "serviceRequest.read",
+            "specimens.search",
+            "specimen.read"
+          ]
+        },
+        {
+          "id": "eclinicalworks",
+          "label": "eClinicalWorks",
+          "icon": "EClinicalWorksLogo",
+          "operations": [
+            "capability.read",
+            "accounts.search",
+            "account.read",
+            "activityDefinitions.search",
+            "activityDefinition.read",
+            "allergyIntolerances.search",
+            "allergyIntolerance.read",
+            "basics.search",
+            "basic.read",
+            "binary.read",
+            "carePlans.search",
+            "carePlan.read",
+            "careTeams.search",
+            "careTeam.read",
+            "claim.read",
+            "conditions.search",
+            "condition.read",
+            "diagnoses.search",
+            "coverages.search",
+            "coverage.read",
+            "devices.search",
+            "device.read",
+            "diagnosticReports.search",
+            "diagnosticReport.read",
+            "notes.search",
+            "notes.read",
+            "encounters.search",
+            "encounter.read",
+            "goals.search",
+            "goal.read",
+            "immunizations.search",
+            "immunization.read",
+            "locations.search",
+            "location.read",
+            "media.search",
+            "media.read",
+            "medications.search",
+            "medication.read",
+            "medicationAdministrations.search",
+            "medicationAdministration.read",
+            "medicationDispenses.search",
+            "medicationDispense.read",
+            "medicationRequests.search",
+            "medicationRequest.read",
+            "observations.search",
+            "observation.read",
+            "organizations.search",
+            "organization.read",
+            "patients.search",
+            "patient.read",
+            "practitioners.search",
+            "practitioner.read",
+            "practitionerRoles.search",
+            "practitionerRole.read",
+            "procedures.search",
+            "procedure.read",
+            "provenances.search",
+            "provenance.read",
+            "questionnaires.search",
+            "questionnaire.read",
+            "questionnaireResponses.search",
+            "questionnaireResponse.read",
+            "relatedPersons.search",
+            "relatedPerson.read",
+            "serviceRequests.search",
+            "serviceRequest.read",
+            "specimens.search",
+            "specimen.read"
+          ]
+        },
+        {
+          "id": "athenahealth-test",
+          "label": "athenahealth (test system)",
+          "icon": "AthenahealthLogo",
+          "test": true,
+          "operations": [
+            "capability.read",
+            "allergyIntolerances.search",
+            "allergyIntolerance.read",
+            "appointments.search",
+            "appointment.read",
+            "binary.read",
+            "carePlans.search",
+            "carePlan.read",
+            "careTeams.search",
+            "careTeam.read",
+            "conditions.search",
+            "condition.read",
+            "diagnoses.search",
+            "coverages.search",
+            "coverage.read",
+            "devices.search",
+            "device.read",
+            "diagnosticReports.search",
+            "diagnosticReport.read",
+            "notes.search",
+            "notes.read",
+            "encounters.search",
+            "encounter.read",
+            "familyMemberHistories.search",
+            "familyMemberHistory.read",
+            "goals.search",
+            "goal.read",
+            "immunizations.search",
+            "immunization.read",
+            "locations.search",
+            "location.read",
+            "media.read",
+            "medications.search",
+            "medication.read",
+            "medicationDispenses.search",
+            "medicationDispense.read",
+            "medicationRequests.search",
+            "medicationRequest.read",
+            "observations.search",
+            "observation.read",
+            "organizations.search",
+            "organization.read",
+            "patients.search",
+            "patient.read",
+            "practitioners.search",
+            "practitioner.read",
+            "procedures.search",
+            "procedure.read",
+            "provenances.search",
+            "provenance.read",
+            "questionnaires.search",
+            "questionnaire.read",
+            "questionnaireResponses.search",
+            "questionnaireResponse.read",
+            "relatedPersons.search",
+            "relatedPerson.read",
+            "serviceRequests.search",
+            "serviceRequest.read",
+            "specimens.search",
+            "specimen.read"
+          ]
+        },
+        {
+          "id": "athenahealth",
+          "label": "athenahealth",
+          "icon": "AthenahealthLogo",
+          "operations": [
+            "capability.read",
+            "allergyIntolerances.search",
+            "allergyIntolerance.read",
+            "appointments.search",
+            "appointment.read",
+            "binary.read",
+            "carePlans.search",
+            "carePlan.read",
+            "careTeams.search",
+            "careTeam.read",
+            "conditions.search",
+            "condition.read",
+            "diagnoses.search",
+            "coverages.search",
+            "coverage.read",
+            "devices.search",
+            "device.read",
+            "diagnosticReports.search",
+            "diagnosticReport.read",
+            "notes.search",
+            "notes.read",
+            "encounters.search",
+            "encounter.read",
+            "familyMemberHistories.search",
+            "familyMemberHistory.read",
+            "goals.search",
+            "goal.read",
+            "immunizations.search",
+            "immunization.read",
+            "locations.search",
+            "location.read",
+            "media.read",
+            "medications.search",
+            "medication.read",
+            "medicationDispenses.search",
+            "medicationDispense.read",
+            "medicationRequests.search",
+            "medicationRequest.read",
+            "observations.search",
+            "observation.read",
+            "organizations.search",
+            "organization.read",
+            "patients.search",
+            "patient.read",
+            "practitioners.search",
+            "practitioner.read",
+            "procedures.search",
+            "procedure.read",
+            "provenances.search",
+            "provenance.read",
+            "questionnaires.search",
+            "questionnaire.read",
+            "questionnaireResponses.search",
+            "questionnaireResponse.read",
+            "relatedPersons.search",
+            "relatedPerson.read",
+            "serviceRequests.search",
+            "serviceRequest.read",
+            "specimens.search",
+            "specimen.read"
+          ]
+        }
+      ],
       "scopes": [
         "openid",
         "fhirUser",
         "offline_access",
-        "user/Patient.read",
-        "user/Encounter.read",
-        "user/DocumentReference.read",
-        "user/DocumentReference.write",
+        "user/Account.read",
+        "user/ActivityDefinition.read",
+        "user/AdverseEvent.read",
+        "user/AllergyIntolerance.read",
+        "user/Appointment.read",
+        "user/Basic.read",
         "user/Binary.read",
-        "user/Condition.read"
+        "user/BodyStructure.read",
+        "user/CarePlan.read",
+        "user/CareTeam.read",
+        "user/ChargeItem.read",
+        "user/Claim.read",
+        "user/Communication.read",
+        "user/ConceptMap.read",
+        "user/Condition.read",
+        "user/Consent.read",
+        "user/Contract.read",
+        "user/Coverage.read",
+        "user/Device.read",
+        "user/DeviceRequest.read",
+        "user/DeviceUseStatement.read",
+        "user/DiagnosticReport.read",
+        "user/DocumentReference.read",
+        "user/Encounter.read",
+        "user/Endpoint.read",
+        "user/EpisodeOfCare.read",
+        "user/ExplanationOfBenefit.read",
+        "user/FamilyMemberHistory.read",
+        "user/Flag.read",
+        "user/Goal.read",
+        "user/Group.read",
+        "user/ImagingStudy.read",
+        "user/Immunization.read",
+        "user/ImmunizationRecommendation.read",
+        "user/InsurancePlan.read",
+        "user/List.read",
+        "user/Location.read",
+        "user/Measure.read",
+        "user/MeasureReport.read",
+        "user/Media.read",
+        "user/Medication.read",
+        "user/MedicationAdministration.read",
+        "user/MedicationDispense.read",
+        "user/MedicationRequest.read",
+        "user/MedicationStatement.read",
+        "user/NutritionOrder.read",
+        "user/Observation.read",
+        "user/Organization.read",
+        "user/Patient.read",
+        "user/Person.read",
+        "user/Practitioner.read",
+        "user/PractitionerRole.read",
+        "user/Procedure.read",
+        "user/Provenance.read",
+        "user/Questionnaire.read",
+        "user/QuestionnaireResponse.read",
+        "user/RelatedPerson.read",
+        "user/RequestGroup.read",
+        "user/ResearchStudy.read",
+        "user/ResearchSubject.read",
+        "user/Schedule.read",
+        "user/ServiceRequest.read",
+        "user/Slot.read",
+        "user/Specimen.read",
+        "user/Substance.read",
+        "user/Task.read",
+        "user/ValueSet.read",
+        "user/DocumentReference.write",
+        "user/Condition.write"
       ],
       "operations": [
+        {
+          "name": "account.read",
+          "method": "GET",
+          "scopes": [
+            "user/Account.read"
+          ]
+        },
+        {
+          "name": "accounts.search",
+          "method": "GET",
+          "scopes": [
+            "user/Account.read"
+          ]
+        },
+        {
+          "name": "activityDefinition.read",
+          "method": "GET",
+          "scopes": [
+            "user/ActivityDefinition.read"
+          ]
+        },
+        {
+          "name": "activityDefinitions.search",
+          "method": "GET",
+          "scopes": [
+            "user/ActivityDefinition.read"
+          ]
+        },
+        {
+          "name": "adverseEvent.read",
+          "method": "GET",
+          "scopes": [
+            "user/AdverseEvent.read"
+          ]
+        },
+        {
+          "name": "adverseEvents.search",
+          "method": "GET",
+          "scopes": [
+            "user/AdverseEvent.read"
+          ]
+        },
+        {
+          "name": "allergyIntolerance.read",
+          "method": "GET",
+          "scopes": [
+            "user/AllergyIntolerance.read"
+          ]
+        },
+        {
+          "name": "allergyIntolerances.search",
+          "method": "GET",
+          "scopes": [
+            "user/AllergyIntolerance.read"
+          ]
+        },
+        {
+          "name": "appointment.read",
+          "method": "GET",
+          "scopes": [
+            "user/Appointment.read"
+          ]
+        },
+        {
+          "name": "appointments.search",
+          "method": "GET",
+          "scopes": [
+            "user/Appointment.read"
+          ]
+        },
+        {
+          "name": "basic.read",
+          "method": "GET",
+          "scopes": [
+            "user/Basic.read"
+          ]
+        },
+        {
+          "name": "basics.search",
+          "method": "GET",
+          "scopes": [
+            "user/Basic.read"
+          ]
+        },
+        {
+          "name": "binaries.search",
+          "method": "GET",
+          "scopes": [
+            "user/Binary.read"
+          ]
+        },
         {
           "name": "binary.read",
           "method": "GET",
@@ -126,9 +1025,107 @@
           ]
         },
         {
+          "name": "bodyStructure.read",
+          "method": "GET",
+          "scopes": [
+            "user/BodyStructure.read"
+          ]
+        },
+        {
+          "name": "bodyStructures.search",
+          "method": "GET",
+          "scopes": [
+            "user/BodyStructure.read"
+          ]
+        },
+        {
           "name": "capability.read",
           "method": "GET",
           "scopes": []
+        },
+        {
+          "name": "carePlan.read",
+          "method": "GET",
+          "scopes": [
+            "user/CarePlan.read"
+          ]
+        },
+        {
+          "name": "carePlans.search",
+          "method": "GET",
+          "scopes": [
+            "user/CarePlan.read"
+          ]
+        },
+        {
+          "name": "careTeam.read",
+          "method": "GET",
+          "scopes": [
+            "user/CareTeam.read"
+          ]
+        },
+        {
+          "name": "careTeams.search",
+          "method": "GET",
+          "scopes": [
+            "user/CareTeam.read"
+          ]
+        },
+        {
+          "name": "chargeItem.read",
+          "method": "GET",
+          "scopes": [
+            "user/ChargeItem.read"
+          ]
+        },
+        {
+          "name": "chargeItems.search",
+          "method": "GET",
+          "scopes": [
+            "user/ChargeItem.read"
+          ]
+        },
+        {
+          "name": "claim.read",
+          "method": "GET",
+          "scopes": [
+            "user/Claim.read"
+          ]
+        },
+        {
+          "name": "claims.search",
+          "method": "GET",
+          "scopes": [
+            "user/Claim.read"
+          ]
+        },
+        {
+          "name": "communication.read",
+          "method": "GET",
+          "scopes": [
+            "user/Communication.read"
+          ]
+        },
+        {
+          "name": "communications.search",
+          "method": "GET",
+          "scopes": [
+            "user/Communication.read"
+          ]
+        },
+        {
+          "name": "conceptMap.read",
+          "method": "GET",
+          "scopes": [
+            "user/ConceptMap.read"
+          ]
+        },
+        {
+          "name": "condition.read",
+          "method": "GET",
+          "scopes": [
+            "user/Condition.read"
+          ]
         },
         {
           "name": "conditions.search",
@@ -138,10 +1135,115 @@
           ]
         },
         {
+          "name": "consent.read",
+          "method": "GET",
+          "scopes": [
+            "user/Consent.read"
+          ]
+        },
+        {
+          "name": "consents.search",
+          "method": "GET",
+          "scopes": [
+            "user/Consent.read"
+          ]
+        },
+        {
+          "name": "contract.read",
+          "method": "GET",
+          "scopes": [
+            "user/Contract.read"
+          ]
+        },
+        {
+          "name": "contracts.search",
+          "method": "GET",
+          "scopes": [
+            "user/Contract.read"
+          ]
+        },
+        {
+          "name": "coverage.read",
+          "method": "GET",
+          "scopes": [
+            "user/Coverage.read"
+          ]
+        },
+        {
+          "name": "coverages.search",
+          "method": "GET",
+          "scopes": [
+            "user/Coverage.read"
+          ]
+        },
+        {
+          "name": "device.read",
+          "method": "GET",
+          "scopes": [
+            "user/Device.read"
+          ]
+        },
+        {
+          "name": "deviceRequest.read",
+          "method": "GET",
+          "scopes": [
+            "user/DeviceRequest.read"
+          ]
+        },
+        {
+          "name": "deviceRequests.search",
+          "method": "GET",
+          "scopes": [
+            "user/DeviceRequest.read"
+          ]
+        },
+        {
+          "name": "deviceUseStatement.read",
+          "method": "GET",
+          "scopes": [
+            "user/DeviceUseStatement.read"
+          ]
+        },
+        {
+          "name": "deviceUseStatements.search",
+          "method": "GET",
+          "scopes": [
+            "user/DeviceUseStatement.read"
+          ]
+        },
+        {
+          "name": "devices.search",
+          "method": "GET",
+          "scopes": [
+            "user/Device.read"
+          ]
+        },
+        {
+          "name": "diagnoses.create",
+          "method": "POST",
+          "scopes": [
+            "user/Condition.write"
+          ]
+        },
+        {
           "name": "diagnoses.search",
           "method": "GET",
           "scopes": [
             "user/Condition.read"
+          ]
+        },
+        {
+          "name": "diagnosticReport.read",
+          "method": "GET",
+          "scopes": [
+            "user/DiagnosticReport.read"
+          ]
+        },
+        {
+          "name": "diagnosticReports.search",
+          "method": "GET",
+          "scopes": [
+            "user/DiagnosticReport.read"
           ]
         },
         {
@@ -156,6 +1258,300 @@
           "method": "GET",
           "scopes": [
             "user/Encounter.read"
+          ]
+        },
+        {
+          "name": "endpoint.read",
+          "method": "GET",
+          "scopes": [
+            "user/Endpoint.read"
+          ]
+        },
+        {
+          "name": "endpoints.search",
+          "method": "GET",
+          "scopes": [
+            "user/Endpoint.read"
+          ]
+        },
+        {
+          "name": "episodeOfCare.read",
+          "method": "GET",
+          "scopes": [
+            "user/EpisodeOfCare.read"
+          ]
+        },
+        {
+          "name": "episodesOfCare.search",
+          "method": "GET",
+          "scopes": [
+            "user/EpisodeOfCare.read"
+          ]
+        },
+        {
+          "name": "explanationOfBenefit.read",
+          "method": "GET",
+          "scopes": [
+            "user/ExplanationOfBenefit.read"
+          ]
+        },
+        {
+          "name": "explanationsOfBenefit.search",
+          "method": "GET",
+          "scopes": [
+            "user/ExplanationOfBenefit.read"
+          ]
+        },
+        {
+          "name": "familyMemberHistories.search",
+          "method": "GET",
+          "scopes": [
+            "user/FamilyMemberHistory.read"
+          ]
+        },
+        {
+          "name": "familyMemberHistory.read",
+          "method": "GET",
+          "scopes": [
+            "user/FamilyMemberHistory.read"
+          ]
+        },
+        {
+          "name": "flag.read",
+          "method": "GET",
+          "scopes": [
+            "user/Flag.read"
+          ]
+        },
+        {
+          "name": "flags.search",
+          "method": "GET",
+          "scopes": [
+            "user/Flag.read"
+          ]
+        },
+        {
+          "name": "goal.read",
+          "method": "GET",
+          "scopes": [
+            "user/Goal.read"
+          ]
+        },
+        {
+          "name": "goals.search",
+          "method": "GET",
+          "scopes": [
+            "user/Goal.read"
+          ]
+        },
+        {
+          "name": "group.read",
+          "method": "GET",
+          "scopes": [
+            "user/Group.read"
+          ]
+        },
+        {
+          "name": "groups.search",
+          "method": "GET",
+          "scopes": [
+            "user/Group.read"
+          ]
+        },
+        {
+          "name": "imagingStudies.search",
+          "method": "GET",
+          "scopes": [
+            "user/ImagingStudy.read"
+          ]
+        },
+        {
+          "name": "imagingStudy.read",
+          "method": "GET",
+          "scopes": [
+            "user/ImagingStudy.read"
+          ]
+        },
+        {
+          "name": "immunization.read",
+          "method": "GET",
+          "scopes": [
+            "user/Immunization.read"
+          ]
+        },
+        {
+          "name": "immunizationRecommendation.read",
+          "method": "GET",
+          "scopes": [
+            "user/ImmunizationRecommendation.read"
+          ]
+        },
+        {
+          "name": "immunizationRecommendations.search",
+          "method": "GET",
+          "scopes": [
+            "user/ImmunizationRecommendation.read"
+          ]
+        },
+        {
+          "name": "immunizations.search",
+          "method": "GET",
+          "scopes": [
+            "user/Immunization.read"
+          ]
+        },
+        {
+          "name": "insurancePlan.read",
+          "method": "GET",
+          "scopes": [
+            "user/InsurancePlan.read"
+          ]
+        },
+        {
+          "name": "insurancePlans.search",
+          "method": "GET",
+          "scopes": [
+            "user/InsurancePlan.read"
+          ]
+        },
+        {
+          "name": "list.read",
+          "method": "GET",
+          "scopes": [
+            "user/List.read"
+          ]
+        },
+        {
+          "name": "lists.search",
+          "method": "GET",
+          "scopes": [
+            "user/List.read"
+          ]
+        },
+        {
+          "name": "location.read",
+          "method": "GET",
+          "scopes": [
+            "user/Location.read"
+          ]
+        },
+        {
+          "name": "locations.search",
+          "method": "GET",
+          "scopes": [
+            "user/Location.read"
+          ]
+        },
+        {
+          "name": "measure.read",
+          "method": "GET",
+          "scopes": [
+            "user/Measure.read"
+          ]
+        },
+        {
+          "name": "measureReport.read",
+          "method": "GET",
+          "scopes": [
+            "user/MeasureReport.read"
+          ]
+        },
+        {
+          "name": "measureReports.search",
+          "method": "GET",
+          "scopes": [
+            "user/MeasureReport.read"
+          ]
+        },
+        {
+          "name": "measures.search",
+          "method": "GET",
+          "scopes": [
+            "user/Measure.read"
+          ]
+        },
+        {
+          "name": "media.read",
+          "method": "GET",
+          "scopes": [
+            "user/Media.read"
+          ]
+        },
+        {
+          "name": "media.search",
+          "method": "GET",
+          "scopes": [
+            "user/Media.read"
+          ]
+        },
+        {
+          "name": "medication.read",
+          "method": "GET",
+          "scopes": [
+            "user/Medication.read"
+          ]
+        },
+        {
+          "name": "medicationAdministration.read",
+          "method": "GET",
+          "scopes": [
+            "user/MedicationAdministration.read"
+          ]
+        },
+        {
+          "name": "medicationAdministrations.search",
+          "method": "GET",
+          "scopes": [
+            "user/MedicationAdministration.read"
+          ]
+        },
+        {
+          "name": "medicationDispense.read",
+          "method": "GET",
+          "scopes": [
+            "user/MedicationDispense.read"
+          ]
+        },
+        {
+          "name": "medicationDispenses.search",
+          "method": "GET",
+          "scopes": [
+            "user/MedicationDispense.read"
+          ]
+        },
+        {
+          "name": "medicationRequest.read",
+          "method": "GET",
+          "scopes": [
+            "user/MedicationRequest.read"
+          ]
+        },
+        {
+          "name": "medicationRequests.search",
+          "method": "GET",
+          "scopes": [
+            "user/MedicationRequest.read"
+          ]
+        },
+        {
+          "name": "medicationStatement.read",
+          "method": "GET",
+          "scopes": [
+            "user/MedicationStatement.read"
+          ]
+        },
+        {
+          "name": "medicationStatements.search",
+          "method": "GET",
+          "scopes": [
+            "user/MedicationStatement.read"
+          ]
+        },
+        {
+          "name": "medications.search",
+          "method": "GET",
+          "scopes": [
+            "user/Medication.read"
           ]
         },
         {
@@ -180,10 +1576,304 @@
           ]
         },
         {
+          "name": "nutritionOrder.read",
+          "method": "GET",
+          "scopes": [
+            "user/NutritionOrder.read"
+          ]
+        },
+        {
+          "name": "nutritionOrders.search",
+          "method": "GET",
+          "scopes": [
+            "user/NutritionOrder.read"
+          ]
+        },
+        {
+          "name": "observation.read",
+          "method": "GET",
+          "scopes": [
+            "user/Observation.read"
+          ]
+        },
+        {
+          "name": "observations.search",
+          "method": "GET",
+          "scopes": [
+            "user/Observation.read"
+          ]
+        },
+        {
+          "name": "organization.read",
+          "method": "GET",
+          "scopes": [
+            "user/Organization.read"
+          ]
+        },
+        {
+          "name": "organizations.search",
+          "method": "GET",
+          "scopes": [
+            "user/Organization.read"
+          ]
+        },
+        {
+          "name": "patient.read",
+          "method": "GET",
+          "scopes": [
+            "user/Patient.read"
+          ]
+        },
+        {
           "name": "patients.search",
           "method": "GET",
           "scopes": [
             "user/Patient.read"
+          ]
+        },
+        {
+          "name": "person.read",
+          "method": "GET",
+          "scopes": [
+            "user/Person.read"
+          ]
+        },
+        {
+          "name": "persons.search",
+          "method": "GET",
+          "scopes": [
+            "user/Person.read"
+          ]
+        },
+        {
+          "name": "practitioner.read",
+          "method": "GET",
+          "scopes": [
+            "user/Practitioner.read"
+          ]
+        },
+        {
+          "name": "practitionerRole.read",
+          "method": "GET",
+          "scopes": [
+            "user/PractitionerRole.read"
+          ]
+        },
+        {
+          "name": "practitionerRoles.search",
+          "method": "GET",
+          "scopes": [
+            "user/PractitionerRole.read"
+          ]
+        },
+        {
+          "name": "practitioners.search",
+          "method": "GET",
+          "scopes": [
+            "user/Practitioner.read"
+          ]
+        },
+        {
+          "name": "procedure.read",
+          "method": "GET",
+          "scopes": [
+            "user/Procedure.read"
+          ]
+        },
+        {
+          "name": "procedures.search",
+          "method": "GET",
+          "scopes": [
+            "user/Procedure.read"
+          ]
+        },
+        {
+          "name": "provenance.read",
+          "method": "GET",
+          "scopes": [
+            "user/Provenance.read"
+          ]
+        },
+        {
+          "name": "provenances.search",
+          "method": "GET",
+          "scopes": [
+            "user/Provenance.read"
+          ]
+        },
+        {
+          "name": "questionnaire.read",
+          "method": "GET",
+          "scopes": [
+            "user/Questionnaire.read"
+          ]
+        },
+        {
+          "name": "questionnaireResponse.read",
+          "method": "GET",
+          "scopes": [
+            "user/QuestionnaireResponse.read"
+          ]
+        },
+        {
+          "name": "questionnaireResponses.search",
+          "method": "GET",
+          "scopes": [
+            "user/QuestionnaireResponse.read"
+          ]
+        },
+        {
+          "name": "questionnaires.search",
+          "method": "GET",
+          "scopes": [
+            "user/Questionnaire.read"
+          ]
+        },
+        {
+          "name": "relatedPerson.read",
+          "method": "GET",
+          "scopes": [
+            "user/RelatedPerson.read"
+          ]
+        },
+        {
+          "name": "relatedPersons.search",
+          "method": "GET",
+          "scopes": [
+            "user/RelatedPerson.read"
+          ]
+        },
+        {
+          "name": "requestGroup.read",
+          "method": "GET",
+          "scopes": [
+            "user/RequestGroup.read"
+          ]
+        },
+        {
+          "name": "requestGroups.search",
+          "method": "GET",
+          "scopes": [
+            "user/RequestGroup.read"
+          ]
+        },
+        {
+          "name": "researchStudies.search",
+          "method": "GET",
+          "scopes": [
+            "user/ResearchStudy.read"
+          ]
+        },
+        {
+          "name": "researchStudy.read",
+          "method": "GET",
+          "scopes": [
+            "user/ResearchStudy.read"
+          ]
+        },
+        {
+          "name": "researchSubject.read",
+          "method": "GET",
+          "scopes": [
+            "user/ResearchSubject.read"
+          ]
+        },
+        {
+          "name": "researchSubjects.search",
+          "method": "GET",
+          "scopes": [
+            "user/ResearchSubject.read"
+          ]
+        },
+        {
+          "name": "schedule.read",
+          "method": "GET",
+          "scopes": [
+            "user/Schedule.read"
+          ]
+        },
+        {
+          "name": "schedules.search",
+          "method": "GET",
+          "scopes": [
+            "user/Schedule.read"
+          ]
+        },
+        {
+          "name": "serviceRequest.read",
+          "method": "GET",
+          "scopes": [
+            "user/ServiceRequest.read"
+          ]
+        },
+        {
+          "name": "serviceRequests.search",
+          "method": "GET",
+          "scopes": [
+            "user/ServiceRequest.read"
+          ]
+        },
+        {
+          "name": "slot.read",
+          "method": "GET",
+          "scopes": [
+            "user/Slot.read"
+          ]
+        },
+        {
+          "name": "slots.search",
+          "method": "GET",
+          "scopes": [
+            "user/Slot.read"
+          ]
+        },
+        {
+          "name": "specimen.read",
+          "method": "GET",
+          "scopes": [
+            "user/Specimen.read"
+          ]
+        },
+        {
+          "name": "specimens.search",
+          "method": "GET",
+          "scopes": [
+            "user/Specimen.read"
+          ]
+        },
+        {
+          "name": "substance.read",
+          "method": "GET",
+          "scopes": [
+            "user/Substance.read"
+          ]
+        },
+        {
+          "name": "substances.search",
+          "method": "GET",
+          "scopes": [
+            "user/Substance.read"
+          ]
+        },
+        {
+          "name": "task.read",
+          "method": "GET",
+          "scopes": [
+            "user/Task.read"
+          ]
+        },
+        {
+          "name": "tasks.search",
+          "method": "GET",
+          "scopes": [
+            "user/Task.read"
+          ]
+        },
+        {
+          "name": "valueSet.read",
+          "method": "GET",
+          "scopes": [
+            "user/ValueSet.read"
           ]
         }
       ]
@@ -191,6 +1881,8 @@
     {
       "id": "google",
       "displayName": "Google",
+      "icon": "GoogleLogo",
+      "category": "Operations",
       "auth": "oauth2",
       "scopes": [
         "openid",
@@ -221,6 +1913,8 @@
     {
       "id": "nppes",
       "displayName": "NPI Registry",
+      "icon": "IdentificationCard",
+      "category": "Healthcare",
       "auth": "none",
       "scopes": [],
       "operations": [
@@ -234,6 +1928,8 @@
     {
       "id": "quickbooks",
       "displayName": "QuickBooks Online",
+      "icon": "QuickBooksLogo",
+      "category": "Accounting",
       "auth": "oauth2",
       "scopes": [
         "com.intuit.quickbooks.accounting"
@@ -314,6 +2010,8 @@
     {
       "id": "slack",
       "displayName": "Slack",
+      "icon": "SlackLogo",
+      "category": "Operations",
       "auth": "oauth2",
       "scopes": [
         "chat:write",

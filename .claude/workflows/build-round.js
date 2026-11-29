@@ -1,56 +1,22 @@
 export const meta = {
   name: 'build-round',
   description:
-    'Build one round across up to three repository clones: design, lanes, one review pass, land, and hygiene always last (ENGINEERING-STANDARD (i)).',
+    'Build one round across up to three repository clones: design, the standards check, lanes, one review pass, land, and hygiene always last (ENGINEERING-STANDARD (i)).',
   whenToUse:
-    "A round of work with a task and one to three lanes, each a repository clone; pass args { session, task, lanes: [{ repo, clone, mechanical }], backend?, gateLock? }, session the session's scratch folder. Briefs, summaries and verdicts travel inline; nothing is written outside the clones. Without backend (a flow developer with only snoopy-automations) hygiene reports the kit's quick-hygiene facts.",
+    "A round of work with a task and one to three lanes, each a repository clone; pass args { session, task, lanes: [{ repo, clone, mechanical }], roles?, backend?, gateLock? }, session the session's scratch folder, roles the role agents (ENGINEERING-STANDARD (g)) the session's agent list holds. Briefs, sheets, summaries and verdicts travel inline; nothing is written outside the clones. Without backend (a flow developer with only snoopy-automations) hygiene reports the kit's quick-hygiene facts.",
   phases: [
     { title: 'Design', detail: 'the plan and one brief per lane, returned' },
+    { title: 'Standards', detail: "role agents' sheets: the backend's first, one round each way" },
     { title: 'Lanes', detail: 'at most three builders; one heavy gate at a time' },
-    { title: 'Review', detail: 'one reviewer pass per lane' },
+    { title: 'Review', detail: "one pass per lane: its repository's role agent, or the reviewer" },
     { title: 'Land', detail: 'push, the PR, the required check' },
-    {
-      title: 'Hygiene',
-      detail: 'hygiene --clean, then --strict (the run only, without a backend); always last',
-    },
+    { title: 'Hygiene', detail: 'hygiene --clean, then --strict (the run only, no backend); last' },
   ],
 };
 
-// ENGINEERING-STANDARD (i). At most MAX_AGENTS agents at once, one heavy gate at a time (the
-// gate lock). Files only inside repository copies (the owner, 2026-11-14; BUILD-PLAN 30.17): the
-// design returns the plan and one brief per lane through a schema, each lane gets its brief in its
-// prompt, every stage returns its summary or verdict (2 KB or less) in its reply, and review, fix
-// and hygiene get what they need inline; nothing goes to a run folder. No message is ever sent to a
-// running agent. The hygiene stage runs last whatever happened before it (A4). The session gets
-// the top-level return value (below).
-//
-// Failures (BUILD-PLAN 29.3.3; the rule and its sources: ENGINEERING-STANDARD (i), "Failures, in
-// both"): no API retry of our own; an agent that throws or comes back null or empty runs once
-// more with the failure named, then is a named gap, never filled by a guess. A step not safe to
-// repeat resumes from its own effect: the lane (its commits) from `git log origin/main..HEAD` and
-// `git status`; land (push, PR, ready) from `git status -sb` and `gh pr list --head`, one PR per
-// branch. Design and review (they write nothing) and hygiene (it cleans again) retry plainly. A
-// reviewer's UNKNOWN, and a FAIL after the one return to the lane, never land: both are gaps. Every
-// gap is a `gap: …` log line before the closing `build-round:` line, and is returned; a throw
-// outside an agent call is a gap too, never thrown again. Each lane's verdict and land result are
-// recorded by lane index as its stage finishes, not through pipeline()'s resolved array (a rejected
-// batch drops that whole); a lane with no record is "not known: no stage reported", with what to
-// read before any rerun.
-//
-// Round 21 (j), change-aware since the change-aware gates (ENGINEERING-STANDARD's gate rule):
-// land runs the repository's change-aware local gate (LAND_GATES) under the gate lock before any
-// push and records its counts — the platform's classifier picks ci.yml's light steps for a
-// records change and `CI=true npm run verify` for anything else; a design that finds the task is not a build returns
-// `build: false` with its reason, so no lane runs, the gap (`design: NOT-A-BUILD …`) is recorded and
-// hygiene still runs. A lane the design wrote no brief for does not run either: a gap.
-//
-// No backend checkout (Round 21, a flow developer with only snoopy-automations): `backend` and
-// `gateLock` are optional. Without `backend` the hygiene stage reports the kit's quick-hygiene
-// facts, the session's loose files among them, from the first lane's clone and removes only what
-// this run started, the leftovers the lanes reported (given inline); the machine-wide
-// `hygiene --strict` stays the owner's, at round close. Without `gateLock` the lanes use the
-// installed gate lock when ~/.claude/autom8x/gate-lock.mjs exists and, when it does not, run one
-// heavy step at a time in the lane (a flow is one lane, and lane, review and land run in order).
+// ENGINEERING-STANDARD (i) is this file's one description (stages, agents, failures, the result
+// channel). Nothing is written outside the repository copies (BUILD-PLAN 30.17); each lane's
+// verdict and land are recorded by lane index as each stage finishes. Hygiene runs last (A4).
 const MAX_AGENTS = 3;
 const input = args ?? {};
 const { session, backend, task } = input;
@@ -72,9 +38,7 @@ const summary =
 const clip = (text) => `${text ?? ''}`.replace(/\s+/gu, ' ').slice(0, 200);
 const between = (gate) =>
   `run only between \`${gate} acquire <label>\` and \`${gate} release <label>\`; always release`;
-// The backend's local-ci takes the machine's gate lock itself, so it is never listed among the
-// steps to wrap: a session that wrapped it waited 90 minutes for the lock to go stale
-// (2026-11-06, snoopy-backend SYSTEM-MANIFEST §12.1 #353).
+// local-ci takes the gate lock itself, so no step wraps it (one wrapped waited 90 minutes, #353).
 const LOCAL_CI =
   " The backend's `node scripts/local-ci.mjs` takes the gate lock itself: run it without " +
   'acquiring, never inside an acquire.';
@@ -84,12 +48,7 @@ const heavy =
     : `Heavy steps (npm ci, verify, a whole test run, Docker): if ${INSTALLED_LOCK} ` +
       `exists, they ${between(`node ${INSTALLED_LOCK}`)}; if it does not, run one heavy step at ` +
       `a time in this lane.`) + LOCAL_CI;
-/**
- * Each repository's change-aware local gate, run at land under the gate lock BEFORE any push, its
- * counts recorded (Round 21, j: the backend's pushed on a gate a lane had not run). The backend
- * keeps `CI=true npm run verify` for anything but records, because a PR's suite runs only in
- * local CI, after the push (snoopy-backend SYSTEM-MANIFEST §12.1 #357). Unknown repos: verify.
- */
+/** Each repository's change-aware gate, run at land before any push ((i); §12.1 #357). */
 const LAND_GATES = {
   'snoopy-backend':
     "`node scripts/ci-classify.mjs --plan --run` (records: ci.yml's light steps; anything " +
@@ -102,33 +61,30 @@ const LAND_GATES = {
   'snoopy-automations': '`npm run verify`',
 };
 const landGate = (repo) => LAND_GATES[repo] ?? '`npm run verify`';
+/** Each repository's role agent (ENGINEERING-STANDARD (g); claude-install.mjs's ROLE_AGENTS). */
+const ROLES = {
+  'snoopy-backend': 'backend',
+  snoopy: 'web-frontend',
+  'snoopy-mobile': 'mobile-frontend',
+  'snoopy-automations': 'flows',
+};
+/** A lane's role agent when the session holds it (`roles`), else null: the reviewer reviews it. */
+const roleOf = (lane) =>
+  Array.isArray(input.roles) && input.roles.includes(ROLES[lane.repo]) ? ROLES[lane.repo] : null;
+const OPUS_HIGH = { model: 'opus', effort: 'high' };
+const [str, bool] = [{ type: 'string' }, { type: 'boolean' }];
+const listOf = (items) => ({ type: 'array', items });
+const shape = (properties) => ({ type: 'object', properties, required: Object.keys(properties) });
 /** A design's answer: whether the task is a build, the plan (or why not), one brief per lane. */
-const DESIGN = {
-  type: 'object',
-  properties: {
-    build: { type: 'boolean' },
-    plan: { type: 'string' },
-    briefs: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: { repo: { type: 'string' }, brief: { type: 'string' } },
-        required: ['repo', 'brief'],
-      },
-    },
-  },
-  required: ['build', 'plan', 'briefs'],
-};
-const VERDICT = {
-  type: 'object',
-  properties: {
-    verdict: { type: 'string', enum: ['PASS', 'FAIL', 'UNKNOWN'] },
-    findings: { type: 'string' },
-    fixes: { type: 'number' },
-  },
-  required: ['verdict', 'findings', 'fixes'],
-};
-
+const DESIGN = shape({ build: bool, plan: str, briefs: listOf(shape({ repo: str, brief: str })) });
+const VERDICT = shape({
+  verdict: { type: 'string', enum: ['PASS', 'FAIL', 'UNKNOWN'] },
+  findings: str,
+  fixes: { type: 'number' },
+});
+/** A role agent's sheet (its job (a)), and its answers on the way back. */
+const SHEET = shape({ sheet: str, breaks: listOf(str), asks: listOf(shape({ to: str, q: str })) });
+const ANSWERS = shape({ answers: str, open: listOf(str) });
 const gaps = [];
 const message = (error) => String(error?.message ?? error).slice(0, 200);
 /** One call; a throw is a failure, never the end of the run. */
@@ -145,10 +101,7 @@ const retryText = (why, resume) =>
     ? `An earlier attempt at this step failed (${why}) and may already have done part of it. ` +
       `Before anything else, ${resume}; continue from what it did and never redo it. `
     : `An earlier attempt at this step failed (${why}). `;
-/**
- * One run, then one more with the failure named; a second failure is a named gap. `resume`, for a
- * step not safe to repeat, says how the retry reads what the first attempt already did.
- */
+/** One run, then one more with the failure named, then a named gap; `resume` reads what it did. */
 async function once(label, run, resume) {
   const first = await attempt(run, '');
   if (first.out) return first.out;
@@ -161,18 +114,12 @@ async function once(label, run, resume) {
   gaps.push(`${label}: failed twice (${why}; then ${why2})`);
   return null;
 }
-
-/**
- * Each item through `stages`, at most MAX_AGENTS items at a time, one agent per item. The stages
- * write their own results into `record` (below) as each finishes, so a batch that rejects, even
- * after its stages ran, loses nothing that finished.
- */
+/** Each item through `stages`, MAX_AGENTS at a time; each stage records its own result. */
 async function inBatches(items, ...stages) {
   for (let i = 0; i < items.length; i += MAX_AGENTS) {
     await pipeline(items.slice(i, i + MAX_AGENTS), ...stages);
   }
 }
-
 /** The brief the design returned for a lane, or null. */
 const briefOf = (lane) =>
   designed?.briefs?.find(
@@ -184,12 +131,12 @@ const build = (lane, extra = '') =>
     (retry) =>
       agent(
         `${retry}You are the lane for ${lane.repo} in ${lane.clone}. Your brief:\n${briefOf(lane)}\n` +
-          `Read only docs/MAP.md and the files the brief names. ${heavy} Run only what your change ` +
-          `touches — its tests, format and types — never the full gate (verify, browser suites, ` +
-          `local-ci): it runs once per pull request, at the land step (the owner's 2026-10-26 ` +
-          `speed-up 1). Commit with the docs in the same commit; do not push. ` +
-          `${extra}List every process, container, worktree and temp folder you started and stop ` +
-          `or remove each. ${summary}`,
+          `${sheetFor(lane)}Read only docs/MAP.md and the files the brief names. ${heavy} Run ` +
+          `only what your change touches — its tests, format and types — never the full gate ` +
+          `(verify, browser suites, local-ci): it runs once per pull request, at the land step ` +
+          `(the owner's 2026-10-26 speed-up 1). Commit with the docs in the same commit; do not ` +
+          `push. ${extra}List every process, container, worktree and temp folder you started ` +
+          `and stop or remove each. ${summary}`,
         {
           label: `lane ${lane.repo}`,
           phase: 'Lanes',
@@ -201,28 +148,84 @@ const build = (lane, extra = '') =>
     `read \`git -C ${lane.clone} log --oneline origin/main..HEAD\` and \`git -C ${lane.clone} ` +
       `status --short\` (what it committed and what it left uncommitted); never commit a change twice`,
   );
+const JOB_B =
+  "Your job (b), the one review of this pull request: the reviewer's checks and your area's " +
+  'standards (ENGINEERING-STANDARD (g)). ';
 const review = (lane) =>
   once(`review ${lane.repo}`, (retry) =>
     agent(
-      `${retry}Review ${lane.clone} in one pass: \`git diff origin/main..HEAD\` against its brief:\n` +
-        `${briefOf(lane)}\nRun \`npm run check:docs\`; check the leftovers in the lane's report ` +
-        `against ps, docker ps and git worktree list. The lane's report:\n` +
+      `${retry}${roleOf(lane) ? JOB_B : ''}Review ${lane.clone} in one pass: \`git diff ` +
+        `origin/main..HEAD\` against its brief:\n${briefOf(lane)}\n${sheetFor(lane)}Run ` +
+        `\`npm run check:docs\`; check the leftovers in the lane's report against ps, docker ` +
+        `ps and git worktree list. The lane's report:\n` +
         `${reports[lanes.indexOf(lane)] ?? '(none)'}\nReturn PASS, FAIL, or UNKNOWN — <why> for a ` +
         `check you could not make (never PASS for a check not made), with 10 findings or fewer ` +
         `(file:line — problem — fix) as the findings, and how many fixes it needs. Write no file.`,
       {
         label: `review ${lane.repo}`,
         phase: 'Review',
-        agentType: 'reviewer',
-        model: 'opus',
-        effort: 'high',
+        agentType: roleOf(lane) ?? 'reviewer',
+        ...OPUS_HIGH,
         schema: VERDICT,
       },
     ),
   );
+/** By lane index, each role agent's sheet; and every answer given on the way back. */
+const sheets = [];
+const answered = [];
+const sheetFor = (lane, own = sheets[lanes.indexOf(lane)]) =>
+  own ? `Its role agent's sheet:\n${own.sheet}\n${answered.join('\n')}\n` : '';
+const SHEET_ASK =
+  "Return your area's sheet (2 KB or less): what the change needs in this repository and each " +
+  'standard that applies, as path:line of its one home; breaks: each thing in the plan that ' +
+  'breaks one, path:line (none: empty); questions: each one for another area that yours cannot ' +
+  'settle, to: its repository, q: the question.';
+const ANSWER_ASK =
+  "The way back: answer each question the other areas asked you from this repository's code " +
+  'and standards (path:line); open: each one you cannot settle (none: empty). The questions:';
+/** A role agent's job (a) for one lane; it writes nothing, so it retries plainly. */
+const check = (lane, label, ask, schema) =>
+  once(label, (retry) =>
+    agent(
+      `${retry}Your job (a), the design check (ENGINEERING-STANDARD (g)), for ${lane.repo} at ` +
+        `${lane.clone}. The round's plan:\n${designed.plan}\nThis lane's brief:\n` +
+        `${briefOf(lane)}\n${ask} Never guess. Write no file.`,
+      { label, phase: 'Standards', agentType: roleOf(lane), ...OPUS_HIGH, schema },
+    ),
+  );
+// The standards check: the backend's sheet first, then each other lane's agent checks it; on the
+// way back each area asked answers once. A break, an unanswerable question, an open answer: gaps.
+async function standards(briefed) {
+  const checked = briefed.filter((lane) => roleOf(lane) !== null);
+  const at = (lane) => lanes.indexOf(lane);
+  const sheetOf = async (lane, given) =>
+    (sheets[at(lane)] = await check(lane, `standards ${lane.repo}`, given + SHEET_ASK, SHEET));
+  const first = checked.find((lane) => lane.repo === 'snoopy-backend');
+  if (first && !(await sheetOf(first, ''))) return; // its gap is recorded: no sheet to check
+  const given = first ? `The backend's sheet, to check:\n${sheets[at(first)].sheet}\n` : '';
+  const others = checked.filter((lane) => lane !== first);
+  await inBatches(others, (lane) => sheetOf(lane, given));
+  const asked = checked.flatMap((l) => (sheets[at(l)]?.asks ?? []).map((q) => ({ ...q, from: l })));
+  const answerer = (to) => checked.find((lane) => lane.repo === to || ROLES[lane.repo] === to);
+  for (const q of asked.filter((q) => !answerer(q.to)))
+    gaps.push(`standards ${q.from.repo}: asks ${q.to}, no role agent in this round: ${clip(q.q)}`);
+  const askedOf = (lane) => asked.filter((q) => answerer(q.to) === lane);
+  const askedLanes = checked.filter((lane) => askedOf(lane).length > 0);
+  await inBatches(askedLanes, async (lane) => {
+    const qs = askedOf(lane).map((q) => `- from ${q.from.repo}: ${q.q}`);
+    const ask = `Your sheet:\n${sheets[at(lane)]?.sheet}\n${ANSWER_ASK}\n${qs.join('\n')}\n`;
+    const got = await check(lane, `standards ${lane.repo} answers`, ask, ANSWERS);
+    if (got) answered.push(`${lane.repo} answered: ${got.answers}`);
+    for (const open of got?.open ?? []) gaps.push(`standards ${lane.repo}: open: ${clip(open)}`);
+  });
+  for (const lane of checked)
+    for (const b of sheets[at(lane)]?.breaks ?? [])
+      gaps.push(`standards ${lane.repo}: the plan breaks ${clip(b)}`);
+}
 
 let designed = null;
-let notABuild = false;
+/** No lane runs: the design said NOT-A-BUILD, or the standards check left something open. */
+let noLanes = false;
 /** By lane index: the lane's own report (its summary and leftovers), as it returned it. */
 const reports = [];
 /** By lane index: { verdict } once the review stage finishes, plus `landed` once land does. */
@@ -239,19 +242,12 @@ try {
         `no briefs. Otherwise return build true, the plan (2 KB or less), and one brief per lane ` +
         `with its repo (the files it may open, the tests that must bite, the gate). Write no file: ` +
         `the plan and the briefs travel in your answer (the owner, 2026-11-14).`,
-      {
-        label: 'design',
-        phase: 'Design',
-        agentType: 'builder',
-        model: 'opus',
-        effort: 'high',
-        schema: DESIGN,
-      },
+      { label: 'design', phase: 'Design', agentType: 'builder', ...OPUS_HIGH, schema: DESIGN },
     ),
   );
   // A task that is not a build runs no lane; the gap says so and hygiene still runs (Round 21, j).
-  notABuild = designed?.build === false;
-  if (notABuild) {
+  noLanes = designed?.build === false;
+  if (noLanes) {
     gaps.push(
       `design: NOT-A-BUILD (${clip(designed.plan)}); the task is not a build, so no lane ran`,
     );
@@ -262,8 +258,13 @@ try {
       record[lanes.indexOf(lane)] = { verdict: null };
       gaps.push(`design: no brief for ${lane.repo}; that lane did not run`);
     }
+    const before = gaps.length;
+    phase('Standards');
+    await standards(briefed);
+    noLanes = gaps.length > before;
+    if (noLanes) gaps.push(`standards: ${gaps.length - before} open, each a gap; no lane ran`);
     await inBatches(
-      briefed,
+      noLanes ? [] : briefed,
       async (lane) => {
         const built = await build(lane);
         reports[lanes.indexOf(lane)] = built;
@@ -304,11 +305,10 @@ try {
           (retry) =>
             agent(
               `${retry}Land ${lane.clone}: BEFORE any push, the repository's change-aware local ` +
-                `gate once, ` +
-                `on the committed tree: ${landGate(lane.repo)}. ${heavy} Put the HEAD sha and ` +
-                `the gate's pass, fail and skipped counts in the summary, and push only when it is ` +
-                `green for that same HEAD (a moved HEAD runs it again). Then ` +
-                `a normal push (never --no-verify), one PR whose body ends with ` +
+                `gate once, on the committed tree: ${landGate(lane.repo)}. ${heavy} Put the HEAD ` +
+                `sha and the gate's pass, fail and skipped counts in the summary, and push only ` +
+                `when it is green for that same HEAD (a moved HEAD runs it again). Then a normal ` +
+                `push (never --no-verify), one PR whose body ends with ` +
                 `"🤖 Generated with [Claude Code](https://claude.com/claude-code)", then the required ` +
                 `check. Mark it ready only when it is green on the head. ${summary}`,
               {
@@ -329,8 +329,7 @@ try {
     );
   }
 } catch (error) {
-  // A throw outside an agent call: a gap, and the error in the return; never thrown again, so the
-  // finished lanes and the gaps still reach the session.
+  // A throw outside an agent call: a gap and the error in the return, never thrown again.
   thrown = error;
   gaps.push(`run: a step threw (${message(error)})`);
 } finally {
@@ -360,9 +359,7 @@ try {
   );
 }
 
-// The session reads the top-level return value, not these log lines (ENGINEERING-STANDARD (i)),
-// which is why test/workflows.test.ts compiles this file as an async function body. Every lane
-// gets a line and an entry; one whose stage never reported is not known: its gap says what to read.
+// The session reads the return value, not the log (ENGINEERING-STANDARD (i)): an entry per lane.
 log(
   `design ${designed ? clip(designed.plan) : 'did not finish'}; hygiene ${hygiene ? clip(hygiene) : 'did not finish'}`,
 );
@@ -371,7 +368,7 @@ lanes.forEach((lane, i) => {
   const read =
     `read \`git -C ${lane.clone} status -sb\` and \`gh pr list --head ` +
     `"$(git -C ${lane.clone} branch --show-current)" --state all\` before any rerun`;
-  if (designed && !notABuild && !item)
+  if (designed && !noLanes && !item)
     gaps.push(`${lane.repo}: not known: no stage reported; ${read}`);
   else if (item?.verdict?.verdict === 'PASS' && item.landed === undefined)
     gaps.push(`${lane.repo}: land not known: no stage reported after its PASS; ${read}`);
@@ -394,6 +391,8 @@ return {
     verdict: record[i]?.verdict?.verdict ?? null,
     findings: record[i]?.verdict?.findings ?? null,
     landed: record[i]?.landed ?? null,
+    reviewer: roleOf(lane) ?? 'reviewer',
+    sheet: sheets[i]?.sheet ?? null,
   })),
   hygiene,
 };

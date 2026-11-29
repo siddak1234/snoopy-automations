@@ -1,6 +1,6 @@
 # ICD-10 Code Check (`icd10-code-check`): spec
 
-**Approved:** 2026-10-28 ~21:43Z, the owner: "approved." (the words as shown on the screens, and section 3's client words) · **Version:** v6 · **Words:** `words.md`
+**Approved:** 2026-10-28 ~21:43Z, the owner: "approved." (the words as shown on the screens, and section 3's client words) · **Version:** v7 · **Words:** `words.md`
 beside this spec, every word both clients show · **Research:** `research.md` beside this spec
 (2026-10-28, four passes: 1–3 approved ~17:19Z "Approve, write the spec (Recommended)", 4 approved
 ~21:24Z "Approve (Recommended)"), its gaps in section 11 · **Built in:** <PR link, once built>
@@ -18,7 +18,8 @@ definition-file standard"; `test/definition-files.ts`, D5); git keeps it.
 | v3      | retired 2026-11-04: never registered, v4 took its place (snoopy-backend SYSTEM-MANIFEST §6, its 2026-11-04 block)         |
 | v4      | retired 2026-11-14: snoopy-backend SYSTEM-MANIFEST §6, the second hand retirement (BUILD-PLAN 30.13.5)                    |
 | v5      | retired 2026-11-25: snoopy-backend Flow CD run 45640685495 (flow-cd.yml, `FLOW CD OK` 15:06:13Z; withdrawn 15:05:37.809Z) |
-| v6      | served: `manifests/icd10-code-check.v6.json`, this image's (`SERVED_VERSIONS`)                                            |
+| v6      | served: `manifests/icd10-code-check.v6.json`, on its own container and pinned image until v7 is live and v6 is retired    |
+| v7      | built: `manifests/icd10-code-check.v7.json`, this image's (`SERVED_VERSIONS`)                                             |
 
 **Waits for the platform (section 10):** a setup dropdown that picks several choices, and an approval
 that accepts or denies each change. `/create-flow` stage 1 answer: a platform round first, then this
@@ -700,3 +701,42 @@ platform's notification sweep emails every succeeded run (`succeededRunFacts`,
 ready." (the platform's BUILD-PLAN 30.4.3, ADR-0049 decision 4). Asked on 2026-11-25 whether a run
 a chart opening started should stay silent, the owner chose "Keep emailing": nothing changes, in the
 platform or in this flow.
+
+## v7 (2026-11-29)
+
+**Status:** built on the branch `round-22/four-ehrs`; this image serves v7 alone (`SERVED_VERSIONS`).
+v6's file is unchanged and v6 stays served on its own container and pinned image until v7 is live;
+then the release's retire pass retires it, and its file leaves `manifests/` ("Versions", at the
+top). **Words:** one new, the session's, awaiting the owner (`words.md`, section 7). **Rests on:**
+the platform's ADR-0055 (the four EHR vendors, each doing only what it lists; a note's author the
+signed-in user), vendored in `contract/` from the platform's #309 (`contract/README.md`, "Refreshed
+2026-11-29", names the commit). **Merges only after** #309 is merged and deployed.
+
+**What moved it** — the owner, word for word. 2026-11-28: "agnostic meant that a user can select
+any ehr from connections as vendors. that was the whole point." 2026-11-29: "i should be able to
+pick any of the 4 and it works for the flow and it stays connected for any other flow that might
+need that connection." and "ensure only one connection at a time by the way for the ehr systems.
+clinics wont have multiple for an icd 10 check i believe. they can connect and it can be saved in
+the connections, but only use the one selected by the user in the flow." **Every detail below
+beyond those words is the session's.**
+
+| #   | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Built                                           |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| 1   | The manifest is v6's, byte for byte, but its version and its own origin and service account (`-v7`): its connection still named as the menu names it, "EHR" (`test/menu.test.ts`), and its setup field `ehr` still "Your EHR". A clinic picks Epic, Oracle Health, eClinicalWorks or athenahealth in Connections, one at a time; the flow uses the one picked, or None. Its hook path and its reads are v6's: every operation it reads (`notes.search`, `binary.read`, `patients.search`, `encounters.search`) is in all four vendors' `operations` in the menu. Its chart-opening start is Epic's alone: `epic` is the one vendor whose `events` list `patient-view`, so on any other EHR, and on Epic's test system, a run starts from an upload | the manifest; `v7-manifest.test.ts`             |
+| 2   | **The chart note** (`src/v7/chart-note.ts`): v6's DocumentReference, `status` `current`, the type, the category, the patient, the visit and the `text/plain; charset=utf-8` attachment, with what the EHRs that take a note ask of it (`snoopy-backend/providers/ehr/oracle-health.md` and `snoopy-backend/providers/ehr/epic.md`, sections 4, 5 and 8): `docStatus` `final`, `date` and `context.period.end`, each the time the note is written, with its time. Never `author`: the platform sets it from the signed-in user, and refuses a body that names it                                                                                                                                                                                    | `src/v7/`; `v7-upload.test.ts`, `drill.test.ts` |
+| 3   | **An EHR that takes no notes from apps** (`src/v7/chart-write.ts`): `notes.create` is Epic's and Oracle Health's alone in the menu; on eClinicalWorks and athenahealth the platform refuses it, 403 `vendor_operation_unsupported`, before anything is sent. The visit is then not written, its outcome `{outcome: 'not written', reason: "it doesn't take notes from apps"}`, its line "Not added to your EHR: it doesn't take notes from apps", and the step ends ok, the run's codes saved: a clear outcome, never a failure. Any other refusal is v6's                                                                                                                                                                                         | `src/v7/chart-write.ts`; `v7-upload.test.ts`    |
+
+**No new requirements** (the repository README, "The definition-file standard"): v7 asks nothing new
+of a flow on v6 — the same connections, scopes and settings — so the rule needs no row.
+
+**The session's choices, for the owner to hear:** the line names "your EHR", not the vendor, since
+the platform's refusal names no vendor (its details are the reason, the provider and the operation)
+and a run is told nothing of its connection's vendor, so the proposed words "Not added to <vendor
+label>: it doesn't take notes from apps." are drawn as v6's line is, "Not added to your EHR:
+<why>"; `date` and `context.period.end` are the time the note is written, as the note does not
+carry the visit's time; the reads and the hook path stay v6's, and so do the connection's purpose
+and the setup's words.
+
+**Open:** Oracle Health's and Epic's answers to the note as sent (each vendor's test-system sign-in,
+the platform's BUILD-PLAN 30.23); UNVERIFIED (2026-11-29): whether Oracle Health reads
+`context.period.end` as the time of the note or of the visit (this version sends the note's).

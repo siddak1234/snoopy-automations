@@ -323,7 +323,9 @@ run "The AI's answer couldn't be used. Try a clearer file." (below).
 
 What a flow's code may reach is enforced too: `test/network.test.ts` fails a `fetch(`, Node's
 network modules, `undici` or a vendor SDK under `automations/*/src` (CLAUDE.md rule 4), and
-`test/menu.test.ts` an integration or operation the menu does not offer ("Build a flow", below).
+`test/menu.test.ts` an integration or operation the menu does not offer, and a connection named
+otherwise than the menu names it or drawn with no mark the menu lists (`snoopy-backend/providers/README.md`,
+"The face"; "Build a flow", below).
 
 ## Model calls
 
@@ -708,14 +710,15 @@ Both are live on `defineAutomation`; their after-pilot versions stay on it, with
 `reaskingOnce` ([A new flow's standards](#a-new-flows-standards-defineflow), above, lists them).
 
 - **ICD-10 Code Check**, `icd10-code-check` (v1, the pilot; v2, a batch of visit notes for doctors
-  and coders; v3, never registered; v4; v5; v6; v2 to v6 on `defineFlow`; v1 to v5 retired, their
+  and coders; v3, never registered; v4; v5; v6; v7; v2 to v7 on `defineFlow`; v1 to v5 retired, their
   files gone): its folder's README is its spec and how the code does it. Each served version runs on
-  its own container; the image built here serves v6 alone (v4 carrying health data,
+  its own container; the image built here serves v7 alone (v4 carrying health data,
   `dataProtection: 'hipaa'`, its calls naming no models, the folder README's "v4"; v5 the same with
   its file required, its "v5"; v6 started by an upload or by the EHR's hook, its EHR connection
-  optional, its "v6"), on the contract `contract/README.md` pins. The kit's private-data allowlist
-  names v6's service account (`scripts/kit/private-data-public.toml`, a kit file kept byte for byte
-  as snoopy-backend's canonical copy).
+  optional, its "v6"; v7 its chart note as the EHRs that take one ask, and an EHR that takes none
+  said so, its "v7"), on the contract `contract/README.md` pins. The kit's private-data allowlist
+  names v6's and v7's service accounts (`scripts/kit/private-data-public.toml`, a kit file kept byte
+  for byte as snoopy-backend's canonical copy).
 
 ## The kit
 

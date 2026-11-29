@@ -27,8 +27,9 @@ The session tells the owner, in one line, which of these the idea is:
 - **one more, the SDK's**, added to either: the flow needs a change to `packages/automation-sdk/`
   (step 2) — up to three pull requests;
 - **stop** (a platform round): a new block, page part, question form, target, control, capability,
-  trigger, department or icon (the platform's ADR-0048 decision 12), or a vendor no file can
-  describe. Nothing of the flow is built.
+  trigger, department or icon (the platform's ADR-0048 decision 12), a connection's logo the menu's
+  `connectionMarks` lacks (the backend, both clients and an app build; `/create-flow`'s "The
+  face"), or a vendor no file can describe. Nothing of the flow is built.
 
 **The hold (the pilot, 29.4.1).** An installed app build never asks for blocks (the platform's
 ADR-0048, Consequences): it shows a run that sent only blocks with its header, summary, files and

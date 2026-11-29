@@ -1,7 +1,10 @@
 # The wire contract, vendored
 
 `schemas/` is a byte-for-byte copy of the platform repository's `schemas/` directory
-(`snoopy-backend`, private) at snoopy-backend 3b14d58 (#306), the platform's `main` after its #306
+(`snoopy-backend`, private) at snoopy-backend 49e0217, the head of its branch `round-22/four-ehrs`
+(#309, Round 22's four EHR vendors, its ADR-0055), in review and not merged: re-pinned to its
+squash merge once it merges, the tree the same (2026-11-29, "Refreshed 2026-11-29, the four EHR
+vendors" below). Before it, snoopy-backend 3b14d58 (#306), the platform's `main` after its #306
 squash-merged Round 22's ways to start (ADR-0053, on its `main` ed61fe2, #305, ADR-0054), merged
 2026-11-25 11:36:43Z and deployed (its cd.yml run 45606053366, a success); first copied at its
 branch head `6cc381f`, whose tree 3b14d58's is; all eleven files `cmp`-equal to both (2026-11-25,
@@ -575,6 +578,27 @@ since its deploy (`/health/live` names the commit, and its three contract hashes
 `3b14d58`'s `snoopy-backend/docs/openapi.yaml`, `snoopy-backend/docs/openapi/automations.yaml` and
 `snoopy-backend/docs/openapi/connections.yaml`, read 2026-11-25), so a check that reads the
 deployed contract passes; v6 merges after it, as it had to.
+
+Refreshed 2026-11-29, the four EHR vendors, from the head of the platform's branch
+`round-22/four-ehrs`, `49e0217` (#309, its ADR-0055), not yet merged. One file moved; all eleven
+are `cmp`-equal to `49e0217` (each copied with `git show 49e0217:schemas/<file>`):
+
+- `platform-menu.json`: each provider's `icon` and `category`; `ehr-fhir`'s vendors, eight, each
+  with its `id`, `label`, `icon`, `test` (the test systems), `operations` and `events`;
+  `connectionMarks`, the brand marks a connection is drawn with, and `connectionMarkExceptions`,
+  each provider whose own icon is no brand mark, with its reason (`ehr-fhir`'s: its vendors' are
+  drawn). `ehr-fhir` keeps its `displayName` "EHR" and gains a read pair for every resource the
+  four vendors' test systems read, and `diagnoses.create`.
+
+The other ten files are byte-identical to `3b14d58`'s. How a connection is drawn has one home,
+`snoopy-backend/providers/README.md`, "The face"; `test/menu.test.ts` holds each flow's connection
+to the menu's name and marks. A vendor does only what it lists: a call it does not list is refused
+403 `vendor_operation_unsupported` before anything is sent (`snoopy-backend/docs/openapi/connections.yaml`),
+and `notes.create` is Epic's and Oracle Health's alone (ICD-10 Code Check's README, "v7"). The
+platform names the author of a note from the signed-in user and refuses a body naming `author`.
+Until #309 is merged and deployed, production serves `3b14d58`'s menu. ICD-10 Code Check v7's
+manifest asks nothing that menu lacks, but its note's author and the refusal its write reads are
+#309's, so v7 merges after #309 is deployed (the session's order).
 
 `test/architecture.test.ts` validates every file in `manifests/` against
 `automation-manifest.json` verbatim; `test/conformance.test.ts` validates the template

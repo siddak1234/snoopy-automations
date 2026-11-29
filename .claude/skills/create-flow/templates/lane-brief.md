@@ -22,12 +22,14 @@ section below, never in a file. Grep a file over 100 KB; never read it whole.
 
 `contract/schemas/` is the platform's `main`'s `schemas/`, byte for byte (the commit is named in
 `contract/README.md`): the menu (`platform-menu.json`: the blocks, page parts, controls, triggers,
-capabilities, each integration's operations and the limits), the blocks' shapes
+capabilities, each integration's operations, `icon` and `category`, each EHR vendor's `id`,
+`label`, `icon`, `test`, `operations` and `events`, and the limits), the blocks' shapes
 (`automation-run-result.json`, `$defs.emittedBlock`), the page parts (`automation-manifest.json`,
 `display.pages`) and, in `contract/README.md`, the rules beyond the schema. Never edit it but to re-vendor. A shape the flow needs that is not there — a block, a
 page part, a question form or a target (the platform's ADR-0048 decision 12), or a control (a
-platform round under v3: a flow has no platform lane, 29.3.2) — is a finding in the summary and
-the end of the lane: a platform change, never a guess and never an edit.
+platform round under v3: a flow has no platform lane, 29.3.2), or a connection's logo the menu
+lacks (`/create-flow`'s "The face") — is a finding in the summary and the end of the lane: a
+platform change, never a guess and never an edit.
 The lane edits no other repository.
 
 ## Build
