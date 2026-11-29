@@ -1,8 +1,9 @@
 {
   "schemaVersion": 1,
   "repository": "snoopy-automations",
-  "head": "6e3c18a",
+  "head": "e6bd519",
   "readAt": "2026-11-29",
+  "gate": "verify",
   "counts": {
     "typescriptFiles": {
       "value": 451,
